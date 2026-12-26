@@ -1,0 +1,86 @@
+{
+ "shiftSeconds": 120,
+ "arrivals": {
+  "baseByElapsed": [
+   [
+    0,
+    15
+   ],
+   [
+    40,
+    12
+   ],
+   [
+    80,
+    9
+   ]
+  ],
+  "minusPerPersonBeyondFirst": 2,
+  "minimum": 6,
+  "whenNobodyLeft": 2,
+  "rush": {
+   "afterCustomers": 3,
+   "secondsSooner": 5,
+   "whenNobodyLeft": 1
+  },
+  "finalMinute": {
+   "startsWithSecondsLeft": 60,
+   "intervalSeconds": 3
+  }
+ },
+ "maxWaiting": 5,
+ "patienceSeconds": 20,
+ "wrongTapLockSeconds": 1.5,
+ "subtitleCostSeconds": 5,
+ "boss": {
+  "windows": [
+   [
+    35,
+    45
+   ],
+   [
+    75,
+    85
+   ]
+  ],
+  "answerSeconds": 10,
+  "bonus": 1000
+ },
+ "pay": {
+  "oneItem": 800,
+  "twoItems": 1200,
+  "speedTip": 300,
+  "speedTipWithinSeconds": 10,
+  "comboStep": 100,
+  "comboMax": 500
+ },
+ "stars": [
+  5000,
+  10700,
+  18000
+ ],
+ "levelsByElapsed": [
+  [
+   0,
+   [
+    1
+   ]
+  ],
+  [
+   40,
+   [
+    1,
+    2
+   ]
+  ],
+  [
+   80,
+   [
+    1,
+    2,
+    3
+   ]
+  ]
+ ],
+ "level3ShareAfter80": 0.5
+}

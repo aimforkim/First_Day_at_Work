@@ -1,0 +1,305 @@
+[
+ {
+  "id": "p01",
+  "level": 1,
+  "ko": "이거 데워 주세요",
+  "en": "Please heat this up",
+  "answer": [
+   "microwave"
+  ],
+  "audio": "audio/p01.mp3"
+ },
+ {
+  "id": "p02",
+  "level": 1,
+  "ko": "전자레인지에 돌려 주세요",
+  "en": "Please put it in the microwave",
+  "answer": [
+   "microwave"
+  ],
+  "audio": "audio/p02.mp3"
+ },
+ {
+  "id": "p03",
+  "level": 1,
+  "ko": "봉투 하나 주세요",
+  "en": "One bag, please",
+  "answer": [
+   "bag"
+  ],
+  "audio": "audio/p03.mp3"
+ },
+ {
+  "id": "p04",
+  "level": 1,
+  "ko": "봉투에 담아 주세요",
+  "en": "Please put it in a bag",
+  "answer": [
+   "bag"
+  ],
+  "audio": "audio/p04.mp3"
+ },
+ {
+  "id": "p05",
+  "level": 1,
+  "ko": "젓가락 주세요",
+  "en": "Chopsticks, please",
+  "answer": [
+   "chopsticks"
+  ],
+  "audio": "audio/p05.mp3"
+ },
+ {
+  "id": "p06",
+  "level": 1,
+  "ko": "빨대 하나 주세요",
+  "en": "One straw, please",
+  "answer": [
+   "straw"
+  ],
+  "audio": "audio/p06.mp3"
+ },
+ {
+  "id": "p07",
+  "level": 1,
+  "ko": "빨대 있어요?",
+  "en": "Do you have a straw?",
+  "answer": [
+   "straw"
+  ],
+  "audio": "audio/p07.mp3"
+ },
+ {
+  "id": "p08",
+  "level": 1,
+  "ko": "영수증 주세요",
+  "en": "Receipt, please",
+  "answer": [
+   "receipt"
+  ],
+  "audio": "audio/p08.mp3"
+ },
+ {
+  "id": "p09",
+  "level": 1,
+  "ko": "카드로 할게요",
+  "en": "I'll pay by card",
+  "answer": [
+   "card"
+  ],
+  "audio": "audio/p09.mp3"
+ },
+ {
+  "id": "p10",
+  "level": 1,
+  "ko": "카드로 계산할게요",
+  "en": "I'll pay by card",
+  "answer": [
+   "card"
+  ],
+  "audio": "audio/p10.mp3"
+ },
+ {
+  "id": "p11",
+  "level": 2,
+  "ko": "이거 좀 따뜻하게 해 주세요",
+  "en": "Please warm this up a bit",
+  "answer": [
+   "microwave"
+  ],
+  "audio": "audio/p11.mp3"
+ },
+ {
+  "id": "p12",
+  "level": 2,
+  "ko": "1분만 돌려 주세요",
+  "en": "Just one minute in the microwave, please",
+  "answer": [
+   "microwave"
+  ],
+  "audio": "audio/p12.mp3"
+ },
+ {
+  "id": "p13",
+  "level": 2,
+  "ko": "다 못 들고 가겠어요. 봉투 있어요?",
+  "en": "I can't carry all this. Do you have a bag?",
+  "answer": [
+   "bag"
+  ],
+  "audio": "audio/p13.mp3"
+ },
+ {
+  "id": "p14",
+  "level": 2,
+  "ko": "나무젓가락도 하나 넣어 주세요",
+  "en": "Please add a pair of wooden chopsticks too",
+  "answer": [
+   "chopsticks"
+  ],
+  "audio": "audio/p14.mp3"
+ },
+ {
+  "id": "p15",
+  "level": 2,
+  "ko": "컵라면 먹을 건데 젓가락 있어요?",
+  "en": "I'm having cup noodles. Do you have chopsticks?",
+  "answer": [
+   "chopsticks"
+  ],
+  "audio": "audio/p15.mp3"
+ },
+ {
+  "id": "p16",
+  "level": 2,
+  "ko": "음료수 마실 건데 빨대 좀 주세요",
+  "en": "I'm going to have this drink. A straw, please",
+  "answer": [
+   "straw"
+  ],
+  "audio": "audio/p16.mp3"
+ },
+ {
+  "id": "p17",
+  "level": 2,
+  "ko": "영수증 좀 뽑아 주세요",
+  "en": "Please print the receipt",
+  "answer": [
+   "receipt"
+  ],
+  "audio": "audio/p17.mp3"
+ },
+ {
+  "id": "p18",
+  "level": 2,
+  "ko": "여기 카드요",
+  "en": "Here's my card",
+  "answer": [
+   "card"
+  ],
+  "audio": "audio/p18.mp3"
+ },
+ {
+  "id": "p19",
+  "level": 3,
+  "ko": "봉투 주시고 젓가락도 주세요",
+  "en": "A bag, and chopsticks too, please",
+  "answer": [
+   "bag",
+   "chopsticks"
+  ],
+  "audio": "audio/p19.mp3"
+ },
+ {
+  "id": "p20",
+  "level": 3,
+  "ko": "데워 주시고 젓가락도 주세요",
+  "en": "Please heat it up, and chopsticks too",
+  "answer": [
+   "microwave",
+   "chopsticks"
+  ],
+  "audio": "audio/p20.mp3"
+ },
+ {
+  "id": "p21",
+  "level": 3,
+  "ko": "카드로 할게요. 영수증도 주세요",
+  "en": "I'll pay by card. A receipt too, please",
+  "answer": [
+   "card",
+   "receipt"
+  ],
+  "audio": "audio/p21.mp3"
+ },
+ {
+  "id": "p22",
+  "level": 3,
+  "ko": "봉투는 됐고 빨대만 주세요",
+  "en": "No bag, just a straw, please",
+  "answer": [
+   "straw"
+  ],
+  "audio": "audio/p22.mp3"
+ },
+ {
+  "id": "p23",
+  "level": 3,
+  "ko": "영수증은 필요 없고 봉투만 주세요",
+  "en": "No receipt, just a bag, please",
+  "answer": [
+   "bag"
+  ],
+  "audio": "audio/p23.mp3"
+ },
+ {
+  "id": "p24",
+  "level": 3,
+  "ko": "젓가락 말고 빨대 주세요",
+  "en": "Not chopsticks, a straw, please",
+  "answer": [
+   "straw"
+  ],
+  "audio": "audio/p24.mp3"
+ },
+ {
+  "id": "b01",
+  "level": "boss",
+  "ko": "바닥 좀 닦아 주세요",
+  "en": "Please mop the floor",
+  "answer": [
+   "mop"
+  ],
+  "audio": "audio/b01.mp3"
+ },
+ {
+  "id": "b02",
+  "level": "boss",
+  "ko": "바닥에 물이 있어요. 빨리 닦아 주세요",
+  "en": "There's water on the floor. Mop it up quickly",
+  "answer": [
+   "mop"
+  ],
+  "audio": "audio/b02.mp3"
+ },
+ {
+  "id": "b03",
+  "level": "boss",
+  "ko": "대걸레 좀 가져와 주세요",
+  "en": "Please bring the mop",
+  "answer": [
+   "mop"
+  ],
+  "audio": "audio/b03.mp3"
+ },
+ {
+  "id": "b04",
+  "level": "boss",
+  "ko": "물건 좀 채워 주세요",
+  "en": "Please restock the items",
+  "answer": [
+   "restock"
+  ],
+  "audio": "audio/b04.mp3"
+ },
+ {
+  "id": "b05",
+  "level": "boss",
+  "ko": "진열대가 비었어요. 좀 채워 주세요",
+  "en": "The shelf is empty. Please restock it",
+  "answer": [
+   "restock"
+  ],
+  "audio": "audio/b05.mp3"
+ },
+ {
+  "id": "b06",
+  "level": "boss",
+  "ko": "박스에 있는 거 진열해 주세요",
+  "en": "Please put what's in the box on the shelves",
+  "answer": [
+   "restock"
+  ],
+  "audio": "audio/b06.mp3"
+ }
+]

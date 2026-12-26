@@ -1,0 +1,44 @@
+{
+ "slot0": {
+  "file": "people-slot0.png",
+  "cellW": 62,
+  "cellH": 68,
+  "x": 19,
+  "y": 92
+ },
+ "slot1": {
+  "file": "people-slot1.png",
+  "cellW": 36,
+  "cellH": 46,
+  "x": 69,
+  "y": 91
+ },
+ "slot2": {
+  "file": "people-slot2.png",
+  "cellW": 28,
+  "cellH": 35,
+  "x": 91,
+  "y": 90
+ },
+ "slot3": {
+  "file": "people-slot3.png",
+  "cellW": 22,
+  "cellH": 29,
+  "x": 103,
+  "y": 88
+ },
+ "slot4": {
+  "file": "people-slot4.png",
+  "cellW": 14,
+  "cellH": 23,
+  "x": 113,
+  "y": 88
+ },
+ "slot5": {
+  "file": "people-slot5.png",
+  "cellW": 12,
+  "cellH": 19,
+  "x": 119,
+  "y": 87
+ }
+}
