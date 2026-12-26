@@ -1,3 +1,4 @@
+import type { Level } from './game/phrases.ts'
 import './style.css'
 import { Shift } from './game/shift.ts'
 import { StoreAudio, noVoice } from './audio.ts'
@@ -12,11 +13,13 @@ const stage = document.querySelector<HTMLElement>('#stage')!
 const sound = new StoreAudio()
 const profile = load()
 const debug = new URLSearchParams(location.search).get('debug') === '1'
+let selected: Level = 1
 let game: Shift
 let draw: ReturnType<typeof shiftView>
 let screen: 'title'|'help'|'shift'|'paused'|'results' = 'title'
 let spokenId = 0, frameId = 0, last = 0
 let interrupted = false
+let currentRate = 1
 let voiceWasAvailable = sound.available
 let savedSnapshot = ''
 
@@ -41,11 +44,17 @@ function enableAfterPreload(button: HTMLButtonElement) {
 
 function showTitle() {
   screen = 'title'
-  title(stage,()=>{
+  sound.silence()
+  title(stage,profile.scores,level=>{
+    selected=level
     if (profile.taught) start()
     else showHelp(true)
   },()=>showHelp(false))
-  if (profile.taught) enableAfterPreload(stage.querySelector<HTMLButtonElement>('#start')!)
+  if (profile.taught && sound.loading) {
+    const buttons=stage.querySelectorAll<HTMLButtonElement>('[data-level]')
+    buttons.forEach(b=>b.disabled=true)
+    void sound.ready.then(()=>buttons.forEach(b=>b.disabled=false))
+  }
 }
 function showHelp(beforeShift: boolean) {
   screen = 'help'
@@ -61,16 +70,16 @@ function start() {
   sound.silence()
   sound.unlock()
   screen='shift'
-  game = new Shift(Date.now(),profile.missed)
+  game = new Shift(Date.now(),profile.missed,true,selected)
   profile.played++
   save(profile)
   spokenId=0
   draw=shiftView(stage,{
     tap:item=>act(()=>game.tap(item)),
-    repeat:()=>act(()=>{
+    repeat:rate=>act(()=>{
       if (game.active && !sound.speaking && sound.canPlay(game.active.line)) {
         sound.unlock()
-        speak()
+        speak(rate)
       }
     }),
     subtitle:()=>act(()=>game.subtitle()),
@@ -95,14 +104,15 @@ function act(action: () => void) {
   if (previous===game.active?.id && game.left>0) action()
   update()
 }
-function speak() {
+function speak(rate = 1) {
   const r=game.active
   if (!r) return
+  currentRate = rate
   sound.play(r.line,missing=>{
     if (screen!=='shift' || game.active?.id!==r.id) return
     tick()
     game.voiceEnded(r.id,missing)
-  })
+  },rate)
 }
 function update() {
   const events=game.events.splice(0)
@@ -155,7 +165,7 @@ function pause() {
     game.paused=false
     screen='shift'
     last=performance.now()
-    if (interrupted && spokenId===game.active?.id) speak()
+    if (interrupted && spokenId===game.active?.id) speak(currentRate)
     update()
     frameId=requestAnimationFrame(frame)
   },finish)
@@ -166,10 +176,11 @@ function finish() {
   stage.classList.remove('is-paused')
   cancelAnimationFrame(frameId)
   sound.stop()
+  profile.scores[selected-1]=Math.max(profile.scores[selected-1],game.earned)
   profile.best=Math.max(profile.best,game.earned)
   profile.missed={...game.saved}
   save(profile)
-  results(stage,game,line=>sound.canPlay(line),start,(line,button)=>{
+  results(stage,game,line=>sound.canPlay(line),start,showTitle,(line,button)=>{
     sound.unlock()
     stage.querySelectorAll<HTMLButtonElement>('.play-line').forEach(b=>b.disabled=b.dataset.missing==='true')
     button.disabled=true

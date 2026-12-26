@@ -1,6 +1,7 @@
 import lines from '../data/phrases.json' with { type: 'json' }
-import config from '../data/config.json' with { type: 'json' }
 
+export const levels = [1,2,3,4] as const
+export type Level = typeof levels[number]
 export type Phrase = (typeof lines)[number]
 export const phrases = lines
 export type Missed = Record<string, number>
@@ -15,52 +16,45 @@ export function randomFromSeed(seed: number) {
 export class PhraseDeck {
   private readonly random: () => number
   private readonly weights: Missed
+  private readonly pool: Phrase[]
+  private lastBoss?: string
   private recent: string[] = []
   private retries = new Map<string, number>()
   private scheduled = new Set<string>()
   private drawn = 0
 
-  constructor(random: () => number, saved: Missed = {}) {
+  constructor(random: () => number, saved: Missed = {}, level: Level = 1) {
+    this.pool = lines.filter(line => line.level === level)
     this.random = random
     this.weights = { ...saved }
   }
 
   missed(line: Phrase) {
-    if (line.level !== 'boss' && !this.scheduled.has(line.id)) {
+    if (!line.boss && !this.scheduled.has(line.id)) {
       this.scheduled.add(line.id)
       this.retries.set(line.id, this.drawn + 3)
     }
   }
 
-  next(elapsed: number, boss = false): Phrase {
+  next(boss = false): Phrase {
     let picked: Phrase | undefined
     if (!boss) {
       for (const [id, due] of this.retries) {
         if (this.drawn < due) continue
-        picked = lines.find(line => line.id === id)
+        picked = this.pool.find(line => line.id === id)
         this.retries.delete(id)
         break
       }
     }
     if (!picked) {
-      const pool = lines.filter(line => (line.level === 'boss') === boss &&
-        !this.recent.includes(line.id) && !this.retries.has(line.id))
-      let candidates = pool
-      if (!boss) {
-        let levels = [1]
-        for (const [start, allowed] of config.levelsByElapsed) {
-          if (Number(start) <= elapsed) levels = allowed as number[]
-        }
-        const available = levels.filter(level => pool.some(p => p.level === level))
-        const third = available.includes(3) && this.random() < config.level3ShareAfter80
-        const lower = available.filter(level => level !== 3)
-        const level = third || !lower.length ? 3 : lower[Math.floor(this.random() * lower.length)]
-        candidates = pool.filter(line => line.level === level)
-      }
+      const candidates = this.pool.filter(line => boss
+        ? line.boss && line.id !== this.lastBoss
+        : !line.boss && !this.recent.includes(line.id) && !this.retries.has(line.id))
       const weighted = candidates.flatMap(line => line.id in this.weights ? [line, line, line] : [line])
       picked = weighted[Math.floor(this.random() * weighted.length)]
     }
     this.drawn++
+    if (boss) this.lastBoss = picked.id
     this.recent = [...this.recent.slice(-4), picked.id]
     return picked
   }

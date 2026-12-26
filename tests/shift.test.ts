@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { Shift, items } from '../game/shift.ts'
 import { phrases, PhraseDeck, randomFromSeed } from '../game/phrases.ts'
 
-test('all 30 supplied lines require the exact ordered taps, and wrong taps retain progress', () => {
-  assert.equal(phrases.length,30)
+test('all 48 lines require the exact ordered taps, and wrong taps retain progress', () => {
+  assert.equal(phrases.length,48)
   for (const line of phrases) {
     for (const [index, expected] of line.answer.entries()) {
       for (const item of items) {
@@ -83,14 +83,14 @@ test('two bosses wait for customer completion, pay exactly 1000 and preserve com
   g.tick(45)
   assert.equal(g.active,first)
   g.tap(first.line.answer[0])
-  assert.equal(g.active!.line.level,'boss')
+  assert.equal(g.active!.line.boss,true)
   const combo = g.combo
   const earned = g.earned
   g.tap(g.active!.line.answer[0])
   assert.equal(g.earned,earned+1000); assert.equal(g.combo,combo)
   g.tick(40)
   g.active!.line.answer.forEach(item=>g.tap(item))
-  assert.equal(g.active!.line.level,'boss')
+  assert.equal(g.active!.line.boss,true)
   g.voiceEnded(g.active!.id); g.tick(10)
   assert.equal(g.combo,0)
   assert.equal(g.events.filter(e=>e.kind==='boss').length,2)
@@ -98,12 +98,12 @@ test('two bosses wait for customer completion, pay exactly 1000 and preserve com
 
 test('missed line returns after three requests and is scheduled only once', () => {
   const deck = new PhraseDeck(randomFromSeed(1))
-  const first = deck.next(0)
+  const first = deck.next()
   deck.missed(first)
-  for (let i=0;i<3;i++) assert.notEqual(deck.next(0).id,first.id)
-  assert.equal(deck.next(0).id,first.id)
+  for (let i=0;i<3;i++) assert.notEqual(deck.next().id,first.id)
+  assert.equal(deck.next().id,first.id)
   deck.missed(first)
-  for (let i=0;i<5;i++) assert.notEqual(deck.next(0).id,first.id)
+  for (let i=0;i<5;i++) assert.notEqual(deck.next().id,first.id)
 })
 
 test('unfinished request earns nothing at the 120 second boundary', () => {
@@ -142,22 +142,21 @@ test('speed, clean combos, tips and stars use the configured thresholds', () => 
 
 test('seeded shifts replay; saved lines have triple weight and clear after two clean answers', () => {
   const trace = (seed: number) => {
-    const deck=new PhraseDeck(randomFromSeed(seed),{p01:0})
-    return Array.from({length:120},(_,i)=>deck.next(i).id)
+    const deck=new PhraseDeck(randomFromSeed(seed),{p01:0},2)
+    return Array.from({length:120},()=>deck.next().id)
   }
   assert.deepEqual(trace(23),trace(23))
   assert.notDeepEqual(trace(23),trace(24))
-  for (const id of trace(23).slice(0,40)) assert.ok(Number(id.slice(1))<=10)
   let normal=0, weighted=0
   for (let seed=1;seed<=6000;seed++) {
-    const normalDeck=new PhraseDeck(randomFromSeed(seed))
-    const savedDeck=new PhraseDeck(randomFromSeed(seed),{p01:0})
-    if(normalDeck.next(0).id==='p01') normal++
-    if(savedDeck.next(0).id==='p01') weighted++
+    const normalDeck=new PhraseDeck(randomFromSeed(seed),{},2)
+    const savedDeck=new PhraseDeck(randomFromSeed(seed),{p01:0},2)
+    if(normalDeck.next().id==='p01') normal++
+    if(savedDeck.next().id==='p01') weighted++
   }
   // Three copies in a pool of 12 vs one copy in a pool of 10.
   assert.ok(weighted/normal>2.4 && weighted/normal<2.6)
-  const g=new Shift(1,{p01:0},false)
+  const g=new Shift(1,{p01:0},false,2)
   for(let i=0;i<2;i++){
     if(!g.active)g.tick(g.nextArrival)
     g.active!.line=phrases[0]
@@ -230,4 +229,24 @@ test('a subtitle crossing 1:00 starts the new cadence without spawning an arriva
   assert.equal(g.nextArrival,3)
   g.tick(3)
   assert.equal(g.waiting.length,1)
+})
+
+test('each level keeps ten customers and two distinct boss visits across the shift', () => {
+  assert.equal(new Set(phrases.map(p=>p.id)).size,48)
+  for (const level of [1,2,3,4] as const) {
+    const pool=phrases.filter(p=>p.level===level)
+    assert.equal(pool.filter(p=>!p.boss).length,10)
+    assert.equal(pool.filter(p=>p.boss).length,2)
+    const deck=new PhraseDeck(randomFromSeed(4),{p01:0,b01:1},level)
+    const bosses=new Set<string>()
+    for(let i=0;i<120;i++){
+      const boss=i===40 || i===80
+      const line=deck.next(boss)
+      assert.equal(line.level,level)
+      assert.equal(line.boss,boss)
+      if(boss) bosses.add(line.id)
+      else if(i%5===0) deck.missed(line)
+    }
+    assert.equal(bosses.size,2)
+  }
 })

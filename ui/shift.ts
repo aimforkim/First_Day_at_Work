@@ -1,9 +1,10 @@
 import layout from '../art/people.json'
 import { Shift, items, type Person, type Reaction } from '../game/shift.ts'
 import { noVoice } from '../audio.ts'
+import chopsticks from '../art/item-chopsticks.svg?url'
 
 const assets = import.meta.glob('../art/*.png', { eager: true, query:'?url', import:'default' }) as Record<string,string>
-export const art = (name: string) => assets['../art/'+name+'.png']
+export const art = (name: string) => name === 'item-chopsticks' ? chopsticks : assets['../art/'+name+'.png']
 export const money = (n: number) => '₩'+n.toLocaleString('en-US')
 export const time = (n: number) => Math.floor(Math.ceil(n)/60)+':'+String(Math.ceil(n)%60).padStart(2,'0')
 export function sprite(person: Person, index: number, mood: number) {
@@ -14,7 +15,7 @@ export function sprite(person: Person, index: number, mood: number) {
 
 interface Actions {
   tap: (item: string) => void
-  repeat: () => void
+  repeat: (rate: number) => void
   subtitle: () => void
   pause: () => void
   jump: () => void
@@ -24,22 +25,48 @@ const setText = (el: HTMLElement, text: string) => { if (el.textContent !== text
 
 export function shiftView(stage: HTMLElement, actions: Actions, debug: boolean) {
   stage.innerHTML = `<div id="shift">
-  <header class="hud"><button class="clock-button" aria-label="Pause shift">TIME LEFT <span aria-hidden="true">Ⅱ</span><strong id="clock"></strong></button><div>IN LINE<strong id="count"></strong></div><div>EARNED<strong id="pay"></strong></div></header>
+  <header class="hud">
+    <button class="clock-button" aria-label="Pause shift">
+      <i class="pause-icon" aria-hidden="true"></i>
+      <span>TIME LEFT<strong id="clock"></strong></span>
+    </button>
+    <div>IN LINE<strong id="count"></strong></div>
+    <div>EARNED<strong id="pay"></strong></div>
+  </header>
   <div class="scene"><div id="people"></div><img id="lunch" src="${art('lunchbox')}" alt=""><div id="reactions"></div>
     <div id="boss" hidden><img src="${art('boss-waiting')}" alt=""><span id="boss-time"></span></div></div>
   <div id="notice" hidden>${noVoice}</div>
   <section class="bubble"><div class="sound-row"><i class="speaker" aria-hidden="true"></i><span class="wave" aria-hidden="true">${[3,6,4,9,3,7,4,5,2,8,4,2,3].map(h=>`<i style="height:${h*3}px"></i>`).join('')}</span><div class="patience" role="meter" aria-label="Patience" aria-valuemin="0" aria-valuemax="10">${'<i></i>'.repeat(10)}</div></div><div id="line"></div></section>
   <div class="objects">${items.map(id=>`<button data-item="${id}"><img src="${art('item-'+id)}" alt="">${id[0].toUpperCase()+id.slice(1)}</button>`).join('')}</div>
-  <footer class="actions"><button class="key" id="repeat">Repeat</button><button class="key primary" id="sub">Subtitles <span>-5s</span></button></footer>
+  <footer class="actions">
+    <button class="key" id="repeat">Repeat<span>1.0x</span></button>
+    <button class="key" id="slow" aria-label="Slow replay at 0.75x">
+      <strong><svg aria-hidden="true" width="30" height="18" viewBox="0 0 15 9" shape-rendering="crispEdges">
+        <path fill="#203128" d="M0 5h1V3h1V2h1V1h2V0h3v1h2v1h1v1h1V2h3v4h-3v1h-1v2H8V7H5v2H2V7H1V6H0Z"/>
+        <path fill="#498054" d="M2 5V3h1V2h2V1h3v1h2v1h1v2Z"/>
+        <path fill="#97ce69" d="M3 4V3h2V2h2v2H6v1H3Zm5-2h1v1h1v2H8Z"/>
+        <path fill="#c1df83" d="M2 6h9V5h1V3h2v1h-1v1h1v1h-2v1H2Zm1 1h1v1H3Zm6 0h1v1H9Z"/>
+      </svg>Slow</strong><span>0.75x</span>
+    </button>
+    <button class="key primary" id="sub">Subtitles<span>-5s</span></button>
+  </footer>
   ${debug ? '<aside class="debug"><output></output><button class="key">Jump to 0:30</button></aside>' : ''}</div>`
   const get = <T extends HTMLElement = HTMLElement>(id: string) => stage.querySelector<T>('#'+id)!
   const buttons = [...stage.querySelectorAll<HTMLButtonElement>('[data-item]')]
   buttons.forEach(b => b.onclick = () => actions.tap(b.dataset.item!))
   const repeat = get<HTMLButtonElement>('repeat'), sub = get<HTMLButtonElement>('sub')
-  repeat.onclick=actions.repeat; sub.onclick=actions.subtitle
+  const slow = get<HTMLButtonElement>('slow')
+  repeat.onclick=()=>actions.repeat(1)
+  slow.onclick=()=>actions.repeat(0.75)
+  sub.onclick=actions.subtitle
   stage.querySelector<HTMLButtonElement>('.clock-button')!.onclick=actions.pause
   if (debug) stage.querySelector<HTMLButtonElement>('.debug button')!.onclick=actions.jump
   const blocks = [...stage.querySelectorAll<HTMLElement>('.patience i')]
+  const wave = stage.querySelector<HTMLElement>('.wave')!
+  const taps = document.createElement('span')
+  taps.className = 'tap-count'
+  taps.setAttribute('role','status')
+  wave.after(taps)
   let peopleKey = ''
   let slots = new Map<number,number>()
   let lastBlocks = -1
@@ -55,7 +82,6 @@ export function shiftView(stage: HTMLElement, actions: Actions, debug: boolean) 
     } else if (event.kind === 'full' && event.person) {
       graphic.innerHTML = sprite(event.person,5,5)+'<b>Walked out</b>'
     } else if (event.kind === 'wrong') graphic.innerHTML='<b>Wrong object</b>'
-    else if (event.kind === 'tick') graphic.innerHTML='<b>1 of 2</b>'
     else return
     get('reactions').append(graphic)
     remember.set(graphic,g.elapsed)
@@ -63,6 +89,13 @@ export function shiftView(stage: HTMLElement, actions: Actions, debug: boolean) 
 
   return (g: Shift, missing: boolean, speaking: boolean, events: Reaction[], needsTap: boolean) => {
     const r = g.active
+    const multiple = !!r && r.line.answer.length > 1
+    wave.hidden = multiple
+    taps.hidden = !multiple
+    if (multiple) {
+      setText(taps,`Tasks ${r.progress}/${r.line.answer.length}`)
+      taps.classList.toggle('started',r.progress > 0)
+    }
     setText(get('clock'),time(g.left))
     get('clock').classList.toggle('low',g.left <= 30)
     setText(get('count'),String(g.waiting.length))
@@ -110,7 +143,7 @@ export function shiftView(stage: HTMLElement, actions: Actions, debug: boolean) 
       lastBlocks = full
     }
     buttons.forEach(b=>b.disabled = !g.canInput || g.locked > 0)
-    repeat.disabled = !g.canInput || speaking || missing
+    slow.disabled = repeat.disabled = !g.canInput || speaking || missing
     sub.disabled = !g.canSubtitle
     setText(sub.querySelector('span')!,missing || r?.automaticSubtitle ? 'Free' : '-5s')
     events.forEach(event=>reaction(event,g))

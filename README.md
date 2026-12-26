@@ -14,7 +14,11 @@ Start with SCOPE.md. It is the authority; the other folders hold the files it na
 - fonts/ : Galmuri, SIL Open Font License. Keep LICENSE.txt with the fonts.
 - reference/ : screenshots of the approved design.
 
-The 30 Korean voice clips in `public/audio/` follow the file names in `data/phrases.json`.
+The 48 Korean voice clips in `public/audio/` follow the file names in `data/phrases.json`.
+The original 30 clips are unchanged. The 18 new clips are AI-generated with
+[Supertonic 3](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE).
+Customer lines p25–p40 repeat F4, M1, F5, M2 in that order for each level.
+Boss lines b07 and b08 use F1. Playback needs no speech API or model download.
 
 ## Run First Day
 
@@ -25,7 +29,7 @@ npm ci
 npm run dev -- --host 0.0.0.0
 ```
 
-Open Vite's Local address on the computer or its Network address on a phone connected to the same Wi-Fi. Tap Start shift. Tap the clock to pause. Switching away from the game also pauses it. Resume restarts interrupted speech and continues the same request.
+Open Vite's Local address on the computer or its Network address on a phone connected to the same Wi-Fi. Select a level to start. Tap the clock to pause. Switching away from the game also pauses it. Resume restarts interrupted speech and continues the same request.
 
 ## Test and build
 

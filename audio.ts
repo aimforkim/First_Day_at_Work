@@ -45,8 +45,9 @@ export class StoreAudio {
     const timeout = window.setTimeout(() => controller.abort(), 12000)
     try {
       await Promise.all(phrases.map(async line => {
+        if (!line.audio) { this.unavailable.add(line.id); return }
         try {
-          const response = await fetch(this.clipUrl(line), {cache:'force-cache', signal:controller.signal})
+          const response = await fetch(this.clipUrl(line), {signal:controller.signal})
           if (response.ok) {
             const blob = await response.blob()
             this.clips.set(line.id, URL.createObjectURL(blob))
@@ -95,9 +96,9 @@ export class StoreAudio {
     this.tones.clear()
   }
 
-  play(line: Phrase, done: (missing: boolean) => void) {
+  play(line: Phrase, done: (missing: boolean) => void, rate = 1) {
     this.stop()
-    if (this.unavailable.has(line.id)) { this.speakFallback(line, done); return }
+    if (this.unavailable.has(line.id)) { this.speakFallback(line, done, rate); return }
     const clip = this.clips.get(line.id)
     const id = this.playId
     const player = this.player
@@ -115,15 +116,18 @@ export class StoreAudio {
         // Some embedded players reject blob URLs. Retry the original MP3 once.
         this.clips.delete(line.id)
         URL.revokeObjectURL(clip)
-        this.play(line, done)
+        this.play(line, done, rate)
         return
       }
       this.unavailable.add(line.id)
-      this.speakFallback(line, done)
+      this.speakFallback(line, done, rate)
     }
     player.onended = () => { if (player.ended) finish() }
     player.onerror = () => { if (player.error) finish('media-error') }
+    player.preservesPitch = true
+    player.defaultPlaybackRate = rate
     player.src = clip ?? this.clipUrl(line)
+    player.playbackRate = rate
     // Keep the request playable if an embedded browser never settles play().
     this.watchdog = window.setTimeout(() => finish('timeout'), 12000)
     try {
@@ -132,11 +136,12 @@ export class StoreAudio {
     } catch { finish('media-error') }
   }
 
-  private speakFallback(line: Phrase, done: (missing: boolean) => void) {
+  private speakFallback(line: Phrase, done: (missing: boolean) => void, rate: number) {
     if (!this.hasVoice) { done(true); return }
     const utterance = new SpeechSynthesisUtterance(line.ko)
     this.current = utterance
     utterance.lang = 'ko-KR'
+    utterance.rate = rate
     utterance.voice = this.voice!
     const end = (failed: boolean) => {
       if (this.current !== utterance) return

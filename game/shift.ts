@@ -1,5 +1,5 @@
 import config from '../data/config.json' with { type: 'json' }
-import { PhraseDeck, randomFromSeed, type Phrase, type Missed } from './phrases.ts'
+import { PhraseDeck, randomFromSeed, type Phrase, type Level, type Missed } from './phrases.ts'
 
 export const items = ['microwave','bag','chopsticks','straw','receipt','card','mop','restock'] as const
 export interface Person { id: number; character: number }
@@ -8,6 +8,8 @@ export interface Request {
   started: boolean; wrong: boolean; paidSubtitle: boolean; automaticSubtitle: boolean; progress: number
 }
 export type Reaction = { kind: 'correct' | 'tick' | 'wrong' | 'timeout' | 'full' | 'boss' | 'end'; pay?: number; person?: Person; boss?: boolean }
+
+export const starsFor = (pay: number) => config.stars.filter(cut => pay >= cut).length
 
 export class Shift {
   left = config.shiftSeconds
@@ -30,17 +32,19 @@ export class Shift {
   private customersArrived = 0
   private requestId = 0
 
-  constructor(seed = Date.now(), saved: Missed = {}, withBoss = true) {
+  readonly level: Level
+  constructor(seed = Date.now(), saved: Missed = {}, withBoss = true, level: Level = 1) {
+    this.level = level
     this.random = randomFromSeed(seed)
     this.saved = { ...saved }
-    this.deck = new PhraseDeck(this.random, saved)
+    this.deck = new PhraseDeck(this.random, saved, level)
     this.bossTimes = withBoss ? config.boss.windows.map(([a,b]) => a + this.random() * (b-a)) : []
     this.waiting.push(this.newPerson())
     this.advance()
   }
 
   get elapsed() { return config.shiftSeconds - this.left }
-  get stars() { return config.stars.filter(cut => this.earned >= cut).length }
+  get stars() { return starsFor(this.earned) }
   get canInput() { return !this.paused && this.left > 0 && !!this.active }
   get mood() { return this.waiting.length }
   private get rushStarted() { return this.customersArrived >= config.arrivals.rush.afterCustomers }
@@ -73,7 +77,7 @@ export class Shift {
     const limit = boss ? config.boss.answerSeconds : config.patienceSeconds
     this.active = {
       id: ++this.requestId, person: boss ? undefined : this.waiting.shift(),
-      line: this.deck.next(this.elapsed, boss), limit, remaining: limit, started: false,
+      line: this.deck.next(boss), limit, remaining: limit, started: false,
       wrong: false, paidSubtitle: false, automaticSubtitle: false, progress: 0
     }
   }
