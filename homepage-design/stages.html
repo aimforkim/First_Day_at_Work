@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose a stage and level</title>
+<style>
+@font-face{font-family:GalmuriB;src:url('../fonts/Galmuri11-Bold.woff2') format('woff2')}
+@font-face{font-family:GalmuriS;src:url('../fonts/Galmuri7.woff2') format('woff2')}
+body{margin:0}
+a{color:#ffffff;text-decoration:none}a:hover{color:#ffdf80}
+button{cursor:pointer;border-radius:0}
+button:focus-visible,a:focus-visible{outline:4px solid #ffdf80;outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="screen"></main>
+<template id="view">
+<div style="position: relative; width: 100%; min-height: 100vh; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; background: #30395e">
+<div style="background: #17111d"><div style="width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px"><a href="index.html" style="font-family: GalmuriB, monospace; font-size: 20px; min-height: 48px; display: flex; align-items: center; padding: 0 14px; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; box-sizing: border-box">Home</a><h1 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 26px; color: #fff2cf">Workplaces</h1><span style="font-family: GalmuriB, monospace; font-size: 20px; color: #efb849">₩32,100</span></div></div>
+<div style="width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 16px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+<sc-for list="{{ stages }}" as="s"><button onClick="{{ s.pick }}" aria-pressed="{{ s.on }}" style="border: 4px solid #17111d; padding: 10px 4px; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; {{ s.look }}"><span aria-hidden="true" style="width: 84px; height: 69px; background-size: 84px 69px; image-rendering: pixelated; {{ s.pic }}"></span><span lang="ko" style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 27px">{{ s.ko }}</span><span>Stage {{ s.n }}<br>{{ s.en }}</span></button></sc-for>
+</div>
+<div style="flex: 1; background: #181321; border-top: 6px solid #100d18"><div style="width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; min-height: 334px; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{ none }}"><h2 style="margin: 0 0 6px; font-family: GalmuriB, monospace; font-weight: 400; font-size: 24px; line-height: 30px; color: #eee5bf">How to play</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px">
+<li style="display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: center"><span aria-hidden="true" style="font-family: GalmuriB, monospace; font-size: 26px; line-height: 42px; text-align: center; border: 3px solid #17111d; background: #84d5a0; color: #17111d">1</span><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: GalmuriB, monospace; font-size: 21px; line-height: 26px; color: #fff2cf">Pick a workplace</span><span style="color: #c3c8d8">Tap a shop above to see its levels.</span></span></li>
+<li style="display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: center"><span aria-hidden="true" style="font-family: GalmuriB, monospace; font-size: 26px; line-height: 42px; text-align: center; border: 3px solid #17111d; background: #8ec8fa; color: #17111d">2</span><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: GalmuriB, monospace; font-size: 21px; line-height: 26px; color: #fff2cf">Choose a level</span><span style="color: #c3c8d8">Learn the Korean used on the job.</span></span></li>
+<li style="display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: center"><span aria-hidden="true" style="font-family: GalmuriB, monospace; font-size: 26px; line-height: 42px; text-align: center; border: 3px solid #17111d; background: #ffce63; color: #17111d">3</span><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: GalmuriB, monospace; font-size: 21px; line-height: 26px; color: #fff2cf">Earn your pay</span><span style="color: #c3c8d8">Use it to pay the bills at home.</span></span></li>
+</ol></sc-if>
+<sc-if value="{{ secret }}"><h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 24px; line-height: 30px; color: #eee5bf">Stage {{ secretN }}: ???</h2><p style="margin: 0; padding: 44px 20px; border: 3px dashed #77799a; color: #eee5bf; text-align: center; line-height: 26px">This job is still a secret.<br>So is its bonus level.</p></sc-if>
+<sc-if value="{{ open }}"><h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 24px; line-height: 30px; color: #eee5bf"><span lang="ko">식당</span> Restaurant</h2>
+<sc-for list="{{ levels }}" as="l"><button onClick="{{ l.clear }}" style="background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; color: #17111d; display: grid; grid-template-columns: 48px 1fr 74px; gap: 12px; align-items: center; text-align: left; box-sizing: border-box; min-height: 72px; padding: 4px 12px"><span style="border: 3px solid #17111d; background: {{ l.tint }}; text-align: center; line-height: 18px; padding: 1px 0">LV<br><span style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 27px">{{ l.n }}</span></span><span style="display: flex; flex-direction: column; gap: 3px"><span lang="ko" style="font-family: GalmuriB, monospace; font-size: 21px; line-height: 26px">{{ l.ko }}</span><span>{{ l.en }}</span></span><span style="font-family: GalmuriB, monospace; font-size: 20px; text-align: center; padding: 8px 0; {{ l.look }}">{{ l.label }}</span></button></sc-for>
+<sc-if value="{{ locked }}"><button onClick="{{ tryBonus }}" style="background: #2a2150; border: 3px dashed #8f83c9; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; color: #d9d3f7; display: grid; grid-template-columns: 48px 1fr 74px; gap: 12px; align-items: center; text-align: left; box-sizing: border-box; min-height: 72px; padding: 4px 12px"><img src="art/ghost.png" alt="" style="width: 42px; height: 48px; justify-self: center; opacity: 0.45; image-rendering: pixelated; display: block"><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: GalmuriB, monospace; font-size: 21px; line-height: 26px">Bonus: ???</span><span>{{ bonusNote }}</span></span><span style="display: flex; flex-direction: column; align-items: center; gap: 4px"><img src="art/lock.png" alt="Locked" style="width: 28px; height: 32px; image-rendering: pixelated; display: block"><span style="color: #ffdf80">2x pay</span></span></button></sc-if>
+<sc-if value="{{ unlocked }}"><a href="bonus.html" style="background: #5a3fa0; border: 3px solid #17111d; box-shadow: inset 3px 3px #9a80e0, inset -3px -3px #35236b; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; color: #ffffff; display: grid; grid-template-columns: 48px 1fr 74px; gap: 12px; align-items: center; text-align: left; box-sizing: border-box; min-height: 72px; padding: 4px 12px"><img src="art/ghost.png" alt="" style="width: 42px; height: 48px; justify-self: center; image-rendering: pixelated; display: block"><span style="display: flex; flex-direction: column; gap: 3px"><span lang="ko" style="font-family: GalmuriB, monospace; font-size: 21px; line-height: 26px">야간 근무</span><span>Night shift, 2x pay</span></span><span style="font-family: GalmuriB, monospace; font-size: 20px; text-align: center; padding: 8px 0; background: #ffdf80; color: #17111d">Play</span></a></sc-if></sc-if>
+</div></div>
+</div>
+</template>
+<script src="screen.js"></script>
+<script>
+class Component extends DCLogic {
+state = { on: 0, done: {}, tried: false };
+renderVals() {
+const on = this.state.on;
+const pic = (u) => 'background-image: url("' + u + '")';
+const stages = [1, 2, 3, 4].map((n) => ({ n, on: n === on, ko: n === 1 ? '식당' : '???', en: n === 1 ? 'Restaurant' : 'Secret job',
+pic: pic(n === 1 ? 'art/shop-restaurant.png' : 'art/shop-mystery.png'),
+look: n === on ? 'background: #ffdf80; color: #17111d' : n === 1 ? 'background: #4b5788; color: #ffffff' : 'background: #252a48; color: #c3c8d8',
+pick: () => this.setState({ on: n === on ? 0 : n }) }));
+const levels = [
+{ n: 1, ko: '설거지', en: 'Dishwashing', tint: '#84d5a0' },
+{ n: 2, ko: '재료 손질', en: 'Ingredient prep', tint: '#8ec8fa' },
+{ n: 3, ko: '분식 주문 받기', en: 'Taking snack orders', tint: '#ffce63' }].map((l) => ({ ...l,
+label: this.state.done[l.n] ? 'Clear' : 'Play',
+look: this.state.done[l.n] ? 'background: #84d5a0; color: #17111d' : 'background: #30395e; color: #ffffff',
+clear: () => this.setState((p) => ({ done: { ...p.done, [l.n]: true }, tried: false })) }));
+const cleared = levels.filter((l) => this.state.done[l.n]).length;
+return { stages, levels, locked: cleared < 3, unlocked: cleared === 3, tryBonus: () => this.setState({ tried: true }), bonusNote: this.state.tried ? 'Clear ' + (3 - cleared) + ' more first!' : 'Clear LV 1 to 3', none: on === 0, open: on === 1, secret: on > 1, secretN: on };
+}
+}
+
+start(Component);
+</script>
+</body>
+</html>

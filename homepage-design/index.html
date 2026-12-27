@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My room</title>
+<style>
+@font-face{font-family:GalmuriB;src:url('../fonts/Galmuri11-Bold.woff2') format('woff2')}
+@font-face{font-family:GalmuriS;src:url('../fonts/Galmuri7.woff2') format('woff2')}
+body{margin:0}
+a{color:#ffffff;text-decoration:none}a:hover{color:#ffdf80}
+button{cursor:pointer;border-radius:0}
+button:focus-visible,a:focus-visible{outline:4px solid #ffdf80;outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="screen"></main>
+<template id="view">
+<div style="position: relative; width: 100%; min-height: 100vh; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; background: #181321">
+<div style="background: #17111d"><div style="width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; height: 72px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; font-weight: 400; color: #c3c8d8">My wallet<br><span lang="ko">지갑</span></h1><span style="font-family: GalmuriB, monospace; font-size: 38px; line-height: 44px; {{ walletLook }}">{{ wallet }}</span></div></div>
+<div style="position: relative; flex: 1 0 430px; max-height: 900px; overflow: hidden; background-color: #4a3d66">
+<img src="art/room2.png" alt="A small rented room at night with a bill board, a window, a desk and a coin jar" style="position: absolute; left: calc(50% - 1020px); bottom: 0; width: 2040px; max-width: none; height: 900px; image-rendering: pixelated; display: block">
+<button onClick="{{ rent.show }}" style="position: absolute; left: calc(50% + -174px); bottom: 207px; width: 102px; height: 192px; box-sizing: border-box; background: #fff4d5; border: 3px solid #17111d; padding: 8px 2px 0; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px"><span aria-hidden="true" style="position: absolute; top: -9px; width: 9px; height: 9px; background: #cf3f33; border: 3px solid #17111d"></span><span lang="ko" style="font-family: GalmuriB, monospace; font-size: 34px; line-height: 38px">{{ rent.ko }}</span><span>{{ rent.en }}</span><span style="font-family: GalmuriB, monospace; font-size: 18px; line-height: 23px">{{ rent.status }}</span></button>
+<button onClick="{{ power.show }}" style="position: absolute; left: calc(50% + -63px); bottom: 309px; width: 135px; height: 93px; box-sizing: border-box; background: #bfe0ef; border: 3px solid #17111d; padding: 8px 2px 0; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px"><span aria-hidden="true" style="position: absolute; top: -9px; width: 9px; height: 9px; background: #cf3f33; border: 3px solid #17111d"></span><span lang="ko" style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 28px">{{ power.ko }}</span><span>{{ power.en }}</span><span style="font-family: GalmuriB, monospace; font-size: 20px; line-height: 25px">{{ power.status }}</span></button>
+<button onClick="{{ phone.show }}" style="position: absolute; left: calc(50% + -63px); bottom: 204px; width: 135px; height: 93px; box-sizing: border-box; background: #ffd1b8; border: 3px solid #17111d; padding: 8px 2px 0; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px"><span aria-hidden="true" style="position: absolute; top: -9px; width: 9px; height: 9px; background: #cf3f33; border: 3px solid #17111d"></span><span lang="ko" style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 28px">{{ phone.ko }}</span><span>{{ phone.en }}</span><span style="font-family: GalmuriB, monospace; font-size: 20px; line-height: 25px">{{ phone.status }}</span></button>
+<img src="art/hero-back.png" alt="Main character, seen from behind, looking up at the bills" style="position: absolute; left: calc(50% + -105px); bottom: 39px; width: 108px; height: 138px; image-rendering: pixelated; display: block">
+</div>
+<div style="background: #181321; border-top: 6px solid #100d18"><div style="width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 16px; display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px">
+<div style="background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; flex: 1 1 300px; box-sizing: border-box; padding: 12px 15px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>Bills left</span><span>{{ total }}</span></div>
+<div style="height: 18px; background: #3b344d; border: 3px solid #17111d; box-sizing: border-box"><div style="height: 12px; background: #4f937a; {{ pct }}"></div></div>
+<div>{{ gap }}</div>
+</div>
+<a href="stages.html" style="flex: 1 1 300px; box-sizing: border-box; height: 98px; padding: 0 18px; display: flex; align-items: center; gap: 18px; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b">
+<img src="art/shop-restaurant.png" alt="" style="width: 84px; height: 69px; image-rendering: pixelated; display: block">
+<span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: GalmuriB, monospace; font-size: 28px; line-height: 32px">Go to work</span><span style="font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; color: #d5dcf5">Stages and levels</span></span>
+</a>
+</div></div>
+<sc-if value="{{ dropping }}"><div aria-hidden="true" style="position: absolute; top: 66px; left: 0; right: 0"><div style="width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; padding: 0 16px; text-align: right"><span style="display: inline-block; background: #17111d; border: 3px solid #ff9b7d; color: #ff9b7d; font-family: GalmuriB, monospace; font-size: 26px; line-height: 32px; padding: 3px 10px; {{ dropLook }}">{{ dropText }}</span></div></div></sc-if>
+<div aria-live="polite" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">{{ spoken }}</div>
+<sc-if value="{{ isOpen }}">
+<div style="position: absolute; inset: 0; background: rgba(24,18,33,0.72); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px">
+<div style="background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; width: 100%; max-width: 390px; box-sizing: border-box; padding: 26px 22px 22px; display: flex; flex-direction: column; gap: 16px; text-align: center">
+<h2 lang="ko" style="margin: 0; font-family: GalmuriB, monospace; font-size: 40px; line-height: 46px; font-weight: 400">{{ sel.ko }}</h2>
+<div style="font-size: 16px">{{ sel.en }} bill</div>
+<div style="border-top: 3px dashed #8f825d; border-bottom: 3px dashed #8f825d; padding: 16px 0; display: flex; flex-direction: column; gap: 8px"><span style="font-family: GalmuriB, monospace; font-size: 32px; line-height: 38px">{{ sel.price }}</span><span>{{ sel.when }}</span></div>
+<div>{{ after }}</div>
+<sc-if value="{{ canPay }}"><button onClick="{{ pay }}" style="font-family: GalmuriB, monospace; font-size: 24px; min-height: 60px; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b">Pay bill</button></sc-if>
+<button onClick="{{ close }}" style="font-family: GalmuriB, monospace; font-size: 20px; min-height: 54px; color: #17111d; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81">Close</button>
+</div></div>
+</sc-if>
+</div>
+</template>
+<script src="screen.js"></script>
+<script>
+class Component extends DCLogic {
+state = { wallet: 32100, shown: 32100, t: 1, drop: 0, paid: {}, open: null };
+componentWillUnmount() { cancelAnimationFrame(this.raf); }
+countDown(from, to) {
+cancelAnimationFrame(this.raf);
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState({ shown: to, t: 1 }); return; }
+const start = performance.now(), wait = 250, length = 1500;
+const step = (now) => {
+const t = Math.min(1, Math.max(0, (now - start - wait) / length));
+const eased = 1 - (1 - t) * (1 - t);
+this.setState({ t, shown: t === 1 ? to : Math.round((from - (from - to) * eased) / 100) * 100 });
+if (t < 1) this.raf = requestAnimationFrame(step);
+};
+this.setState({ t: 0, shown: from });
+this.raf = requestAnimationFrame(step);
+}
+renderVals() {
+const s = this.state, won = (n) => '₩' + n.toLocaleString('en-US');
+const bills = [
+{ id: 'phone', ko: '통신비', en: 'Phone', amount: 15000, days: 2 },
+{ id: 'power', ko: '전기요금', en: 'Electricity', amount: 12000, days: 5 },
+{ id: 'rent', ko: '월세', en: 'Rent', amount: 60000, days: 9 }];
+const v = { wallet: won(s.shown), dropping: s.t < 1, dropText: '-' + won(s.drop), dropLook: 'transform: translateY(' + Math.round(s.t * 11) * 3 + 'px); opacity: ' + (s.t > 0.8 ? (1 - s.t) * 5 : 1), walletLook: 'color: ' + (s.t < 1 ? '#ff9b7d' : '#efb849'), spoken: s.drop && s.t === 1 ? 'Paid ' + won(s.drop) + '. Wallet ' + won(s.wallet) : '', close: () => this.setState({ open: null }) };
+const row = (b) => ({ ...b, price: won(b.amount), done: !!s.paid[b.id], due: !s.paid[b.id], status: s.paid[b.id] ? 'Paid' : won(b.amount), when: s.paid[b.id] ? 'Paid' : 'Due in ' + b.days + ' days', show: () => this.setState({ open: b.id }) });
+v.bills = bills.map(row);
+v.bills.forEach((b) => { v[b.id] = b; });
+const left = bills.filter((b) => !s.paid[b.id]);
+const total = left.reduce((a, b) => a + b.amount, 0);
+v.total = won(total);
+const all = bills.reduce((a, b) => a + b.amount, 0);
+v.pct = 'width: ' + Math.min(100, Math.round((all - total + s.wallet) / all * 100)) + '%';
+v.gap = total > s.wallet ? won(total - s.wallet) + ' still to earn' : 'You can cover every bill';
+v.next = left.length ? 'Next: ' + left[0].en + ', ' + left[0].days + ' days left' : 'All bills are paid';
+const o = bills.find((b) => b.id === s.open);
+v.isOpen = !!o;
+v.sel = o ? row(o) : {};
+v.canPay = !!o && !s.paid[o.id] && s.wallet >= o.amount;
+v.after = !o ? '' : s.paid[o.id] ? 'This bill is paid.' : v.canPay ? 'Wallet after paying: ' + won(s.wallet - o.amount) : 'You need ' + won(o.amount - s.wallet) + ' more.';
+v.pay = () => {
+const from = s.wallet, to = from - o.amount;
+this.setState({ wallet: to, drop: o.amount, paid: { ...s.paid, [o.id]: true }, open: null });
+this.countDown(from, to);
+};
+return v;
+}
+}
+
+start(Component);
+</script>
+</body>
+</html>

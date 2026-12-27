@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설거지</title>
+<style>
+@font-face{font-family:GalmuriB;src:url('../fonts/Galmuri11-Bold.woff2') format('woff2')}
+@font-face{font-family:GalmuriS;src:url('../fonts/Galmuri7.woff2') format('woff2')}
+html,body{margin:0;height:100%;overflow:hidden;background:#181321}
+#screen{position:absolute;left:50%;top:50%;width:390px;height:844px}
+a{color:#30395e}a:hover{color:#1d213b}
+button{border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
+</style>
+</head>
+<body>
+<main id="screen"></main>
+<template id="view">
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #17111d; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; user-select: none; -webkit-user-select: none">
+<img src="{{ bg }}" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 846px; image-rendering: pixelated">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 72px; box-sizing: border-box; padding: 8px 14px 0; background: #140f1e; color: #c3c8d8; display: grid; grid-template-columns: 1fr 1fr 1fr">
+<div>TIME LEFT<div style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px; {{ timeLook }}">{{ time }}</div></div>
+<div style="text-align: center"><div style="font-family: GalmuriB, monospace; font-size: 18px; line-height: 22px; {{ phaseLook }}">{{ phase }}</div><div aria-hidden="true" style="display: flex; gap: 3px; margin-top: 9px"><sc-for list="{{ steps }}" as="s"><span style="flex: 1; height: 9px; {{ s.look }}"></span></sc-for></div></div>
+<div style="text-align: right">PAY<div style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px; color: #efb849">{{ pay }}</div></div>
+</div>
+<sc-if value="{{ falling }}"><span aria-hidden="true" style="position: absolute; background: #5d6684; {{ shade }}"></span>
+<div style="position: absolute; left: 144px; top: 132px; width: 102px; bottom: 0; overflow: hidden; pointer-events: none"><div style="position: absolute; left: 0; top: -6px; width: 102px">
+<sc-for list="{{ items }}" as="i"><div style="position: absolute; left: 21px; width: 60px; height: 51px; {{ i.at }}"><span aria-hidden="true" style="position: absolute; left: 15px; width: 3px; background: #d6efe6; {{ i.trail1 }}"></span><span aria-hidden="true" style="position: absolute; left: 39px; width: 3px; background: #d6efe6; {{ i.trail2 }}"></span><img src="{{ i.src }}" alt="{{ i.word }}" style="position: absolute; left: 0; top: 0; width: 60px; height: 51px; image-rendering: pixelated; {{ i.spin }}"><sc-if value="{{ i.named }}"><span style="position: absolute; left: 33px; top: 33px; background: #17111d; color: #ffdf80; font-family: GalmuriB, monospace; font-size: 18px; line-height: 22px; padding: 1px 6px; white-space: nowrap">{{ i.word }}</span></sc-if></div></sc-for>
+</div></div></sc-if>
+<sc-for list="{{ sinks }}" as="s"><button aria-label="{{ s.label }}" onPointerDown="{{ s.down }}" onPointerMove="{{ s.move }}" onPointerUp="{{ s.up }}" onPointerCancel="{{ s.stop }}" onClick="{{ s.key }}" style="position: absolute; box-sizing: border-box; padding: 0; border: 3px solid #17111d; touch-action: none; color: #17111d; {{ s.box }}">
+<span style="position: absolute; left: 9px; top: 6px; font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px">{{ s.ko }}</span>
+<span style="position: absolute; right: 9px; top: 12px; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px">{{ s.count }}</span>
+<span style="position: absolute; left: 3px; right: 3px; top: 39px; bottom: 3px; border: 3px solid #17111d; box-sizing: border-box; overflow: hidden; {{ s.well }}"><span style="position: absolute; left: 0; right: 0; bottom: 0; {{ s.water }}"></span><span style="position: absolute; left: 3px; right: 3px; top: 0; bottom: 0"><sc-for list="{{ s.pile }}" as="p"><img src="{{ p.src }}" alt="" style="position: absolute; width: 36px; height: 30px; image-rendering: pixelated; {{ p.at }}"></sc-for></span></span>
+<sc-if value="{{ s.full }}"><span style="position: absolute; left: 0; right: 0; top: 50%; background: #cf3f33; color: #ffffff; border-top: 3px solid #17111d; border-bottom: 3px solid #17111d; font-family: GalmuriB, monospace; font-size: 18px; line-height: 36px; white-space: nowrap">↑ 비우기</span></sc-if>
+</button></sc-for>
+<sc-for list="{{ stacks }}" as="k"><div style="position: absolute; {{ k.at }}; pointer-events: none"><img src="{{ k.src }}" alt="" style="display: block; width: 36px; height: 30px; image-rendering: pixelated"><img src="{{ k.src }}" alt="" style="display: block; margin-top: -9px; width: 36px; height: 30px; image-rendering: pixelated"><img src="{{ k.src }}" alt="" style="display: block; margin-top: -9px; width: 36px; height: 30px; image-rendering: pixelated"></div></sc-for>
+<sc-for list="{{ fly }}" as="f"><img src="{{ f.src }}" alt="" style="position: absolute; width: 60px; height: 51px; image-rendering: pixelated; pointer-events: none; {{ f.at }}"></sc-for>
+<sc-for list="{{ drops }}" as="w"><span aria-hidden="true" style="position: absolute; width: 9px; height: 9px; background: #ffffff; border: 3px solid #3f74b5; box-sizing: border-box; pointer-events: none; {{ w.at }}"></span></sc-for>
+<sc-for list="{{ pops }}" as="p"><div style="position: absolute; width: 140px; text-align: center; pointer-events: none; {{ p.at }}"><sc-if value="{{ p.bad }}"><img src="art/shards.png" alt="" style="display: block; margin: 0 auto; width: 84px; height: 72px; image-rendering: pixelated"></sc-if><span style="display: inline-block; background: #17111d; font-family: GalmuriB, monospace; font-size: 20px; line-height: 24px; padding: 3px 8px; {{ p.tone }}">{{ p.text }}<sc-if value="{{ p.bad }}"><br><span style="font-size: 16px; color: #fff2cf">{{ p.note }}</span></sc-if></span></div></sc-for>
+<sc-if value="{{ rush }}"><div aria-hidden="true" style="position: absolute; left: 0; top: 72px; width: 390px; height: 772px; box-sizing: border-box; border: 6px solid #e8694a; pointer-events: none"></div></sc-if>
+<sc-if value="{{ hasLine }}"><div style="position: absolute; left: 0; top: 72px; width: 120px; height: 105px; overflow: hidden; pointer-events: none"><img src="{{ boss }}" alt="사장님" style="position: absolute; left: 0; top: -21px; width: 120px; height: 168px; image-rendering: pixelated"></div>
+<div aria-live="polite" style="position: absolute; left: 129px; top: 78px; width: 255px; height: 48px; box-sizing: border-box; padding: 0 12px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px; line-height: 42px; white-space: nowrap; pointer-events: none">{{ line }}<span aria-hidden="true" style="position: absolute; left: -15px; top: 18px; width: 12px; height: 9px; background: #17111d"></span></div></sc-if>
+<sc-if value="{{ hasVoice }}"><div aria-live="polite" style="position: absolute; box-sizing: border-box; padding: 8px 6px; background: #fff4d5; border: 3px solid #17111d; font-family: GalmuriB, monospace; text-align: center; word-break: keep-all; pointer-events: none; {{ voiceAt }}">{{ voice }}</div></sc-if>
+<sc-if value="{{ idle }}"><div style="position: absolute; left: 33px; top: 228px; width: 324px; box-sizing: border-box; padding: 15px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 9px">
+<div style="text-align: center; font-family: GalmuriB, monospace; font-size: 28px; line-height: 34px">설거지 {{ level }}</div>
+<div style="text-align: center; font-size: 16px; line-height: 24px">싱크대를 비울 때마다 <span style="font-family: GalmuriB, monospace; font-size: 18px; color: #7b3f12">+₩2,000</span></div>
+<button onClick="{{ start }}" style="height: 60px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">영업 시작</button>
+</div></sc-if>
+<sc-if value="{{ done }}"><div style="position: absolute; left: 0; top: 72px; width: 390px; height: 772px; background: rgba(24,18,33,0.72)"></div>
+<div style="position: absolute; left: 24px; top: 238px; width: 342px; box-sizing: border-box; padding: 24px 20px 20px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; text-align: center; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 36px; line-height: 42px">{{ heading }}</h2><div>{{ titleEn }}</div>
+<div style="border-top: 3px dashed #8f825d; border-bottom: 3px dashed #8f825d; padding: 14px 4px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between"><span>비운 싱크대 {{ empties }}</span><span>{{ earned }}</span></div>
+<div style="display: flex; justify-content: space-between"><span>실수 {{ miss }}</span><span>{{ fines }}</span></div>
+<div style="display: flex; justify-content: space-between"><span>정확도</span><span>{{ acc }}</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 28px">오늘 급여</span><span style="font-family: GalmuriB, monospace; font-size: 32px; line-height: 38px; {{ payLook }}">{{ final }}</span></div></div>
+<button onClick="{{ next }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">{{ nextText }}</button>
+<button onClick="{{ back }}" style="height: 54px; padding: 0; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px; color: #17111d">난이도 고르기</button>
+</div>
+<img src="{{ boss }}" alt="" style="position: absolute; left: 0; top: 72px; width: 120px; height: 168px; image-rendering: pixelated"></sc-if>
+<sc-if value="{{ title }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; overflow: hidden; background: #181321">
+<img src="art/title.png" alt="" style="position: absolute; left: 0; top: -12px; width: 390px; height: 390px; image-rendering: pixelated">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 69px; background: repeating-linear-gradient(90deg, #cf3f33 0 39px, #fff4d5 39px 78px); border-bottom: 6px solid #17111d; box-sizing: border-box"></div>
+<h1 style="position: absolute; left: 18px; top: 33px; width: 354px; height: 123px; box-sizing: border-box; margin: 0; padding: 14px 4px 0; text-align: center; font-weight: 400; color: #fff2cf; background: #a8321f; border: 6px solid #17111d; box-shadow: inset 0 0 0 3px #ff9b7d, inset 0 0 0 9px #a8321f, inset 0 0 0 12px #ffce63, 6px 6px rgba(28,21,37,0.72); font-family: GalmuriB, monospace; font-size: 48px; line-height: 54px; text-shadow: 3px 3px #5c170d">설거지<span style="display: block; font-family: GalmuriS, monospace; font-size: 18px; line-height: 24px; letter-spacing: 5px; color: #ffdf80">DISHWASHING</span></h1>
+<span aria-hidden="true" style="position: absolute; left: 330px; top: 168px; width: 3px; height: 24px; background: #d6efe6"></span><span aria-hidden="true" style="position: absolute; left: 351px; top: 174px; width: 3px; height: 15px; background: #d6efe6"></span>
+<img src="{{ bowl }}" alt="" style="position: absolute; left: 312px; top: 195px; width: 60px; height: 51px; image-rendering: pixelated; transform: rotate(-15deg)">
+<img src="{{ bowl }}" alt="" style="position: absolute; left: 315px; top: 270px; width: 60px; height: 51px; image-rendering: pixelated"><img src="{{ bowl }}" alt="" style="position: absolute; left: 309px; top: 291px; width: 60px; height: 51px; image-rendering: pixelated"><img src="{{ bowl }}" alt="" style="position: absolute; left: 315px; top: 312px; width: 60px; height: 51px; image-rendering: pixelated">
+<img src="{{ cup }}" alt="" style="position: absolute; left: 15px; top: 312px; width: 60px; height: 51px; image-rendering: pixelated">
+<img src="{{ heroSrc }}" alt="Main character at the sink, seen from behind" style="position: absolute; left: 108px; top: 246px; width: 108px; height: 138px; image-rendering: pixelated">
+<div style="position: absolute; left: 0; top: 378px; width: 390px; height: 466px; box-sizing: border-box; padding: 15px 18px; background: #181321; border-top: 6px solid #100d18; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; text-align: center; color: #eee5bf; font-family: GalmuriB, monospace; font-weight: 400; font-size: 26px; line-height: 36px">Select your level</h2>
+<sc-for list="{{ levels }}" as="v"><button onClick="{{ v.pick }}" aria-label="{{ v.name }}" style="height: 90px; flex: none; box-sizing: border-box; padding: 0 12px; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -4px #b6aa81, 0 4px #0e0c15; color: #17111d; display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px; gap: 10px; align-items: center; text-align: left; {{ v.look }}">
+<span style="border: 3px solid #17111d; background: {{ v.tint }}; text-align: center; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; padding: 3px 0">LV<br><span style="font-family: GalmuriB, monospace; font-size: 26px; line-height: 30px">{{ v.n }}</span></span>
+<span><span style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px">{{ v.ko }}</span><br><span style="font-family: GalmuriS, monospace; font-size: 16px; line-height: 22px; color: #453c26">{{ v.en }}</span></span>
+<span style="text-align: center; font-family: GalmuriS, monospace; font-size: 16px; line-height: 22px; color: #453c26"><sc-if value="{{ v.shut }}"><img src="{{ lock }}" alt="" style="display: block; margin: 0 auto 3px; width: 42px; height: 48px; image-rendering: pixelated"><span style="white-space: nowrap">{{ v.note }}</span></sc-if><sc-if value="{{ v.open }}"><sc-if value="{{ v.clear }}"><span style="display: block; margin-bottom: 4px; background: #84d5a0; border: 3px solid #17111d; color: #17111d; font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">Clear</span></sc-if><sc-if value="{{ v.fresh }}"><span style="display: block">Best</span></sc-if><span style="font-family: GalmuriB, monospace; font-size: 18px; color: #17111d">{{ v.best }}</span></sc-if></span>
+</button></sc-for>
+<button onClick="{{ howTo }}" style="height: 60px; flex: none; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 21px">How to play</button>
+</div></div></sc-if>
+<sc-if value="{{ help }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(24,18,33,0.72)"></div>
+<div style="position: absolute; left: 24px; top: 72px; width: 342px; box-sizing: border-box; padding: 24px 20px 20px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; text-align: center; font-family: GalmuriB, monospace; font-weight: 400; font-size: 35px; line-height: 42px">How to play</h2>
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 14px; align-items: center"><span style="position: relative; height: 105px"><img src="{{ cup }}" alt="" style="position: absolute; left: 18px; top: 0; width: 60px; height: 51px; image-rendering: pixelated"><span style="position: absolute; left: 3px; top: 57px; width: 84px; height: 48px; box-sizing: border-box; border: 3px solid #17111d; background: #8ec8fa; text-align: center; font-family: GalmuriB, monospace; font-size: 24px; line-height: 42px">컵</span></span><span style="font-family: GalmuriB, monospace; font-size: 20px; line-height: 27px">Tap the sink that matches the falling dish.</span></div>
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 14px; align-items: center"><span style="height: 78px; box-sizing: border-box; margin: 0 3px; border: 3px solid #17111d; background: #ffdf80; text-align: center; padding-top: 6px; line-height: 20px">8/8<span style="display: block; margin-top: 6px; background: #cf3f33; color: #ffffff; font-family: GalmuriB, monospace; font-size: 17px; line-height: 34px; white-space: nowrap">↑ 비우기</span></span><span style="font-family: GalmuriB, monospace; font-size: 20px; line-height: 27px">Swipe up on a full sink to earn <span style="color: #7b3f12">₩2,000</span>.</span></div>
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 14px; align-items: center"><img src="{{ shards }}" alt="" style="width: 84px; height: 72px; margin: 0 3px; image-rendering: pixelated"><span style="font-family: GalmuriB, monospace; font-size: 20px; line-height: 27px">Each broken dish costs <span style="color: #a8321f">₩300</span>.</span></div>
+<div style="border-top: 3px dashed #8f825d; padding-top: 16px; text-align: center; font-size: 16px; line-height: 24px">Dishes speed up for 60 seconds.<br>Earn {{ passLine }} to clear the level.</div>
+<button onClick="{{ gotIt }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">{{ helpButton }}</button>
+</div></sc-if>
+</div>
+</template>
+<script src="screen.js"></script>
+<script>
+class Component extends DCLogic {
+LAY = {"x": 195, "y0": 126, "floor": {"2": 564, "3": 564, "4": 480}, "box": [126, 78, 258], "sinks": {"2": [{"l": 9, "t": 576, "w": 183, "h": 256}, {"l": 198, "t": 576, "w": 183, "h": 256}], "3": [{"l": 9, "t": 576, "w": 120, "h": 256}, {"l": 135, "t": 576, "w": 120, "h": 256}, {"l": 261, "t": 576, "w": 120, "h": 256}], "4": [{"l": 9, "t": 492, "w": 183, "h": 166}, {"l": 198, "t": 492, "w": 183, "h": 166}, {"l": 9, "t": 664, "w": 183, "h": 166}, {"l": 198, "t": 664, "w": 183, "h": 166}]}};
+IMG = {"furious": "art/boss-furious.png", "pleased": "art/boss-pleased.png", "waiting": "art/boss-waiting.png", "bowl": "art/dish-bowl.png", "chop": "art/dish-chop.png", "cup": "art/dish-cup.png", "hero": "art/hero-back.png", "m-bowl": "art/small-bowl.png", "m-cup": "art/small-cup.png", "m-plate": "art/small-plate.png", "m-spoon": "art/small-spoon.png", "plate": "art/dish-plate.png", "shards": "art/shards.png", "spoon": "art/dish-spoon.png", "bgA2": "art/kitchen.png", "bgA4": "art/kitchen-four-sinks.png", "bgT": "art/title.png", "lock": "art/lock.png"};
+SCENE = 'title'; START = 0;
+CATS = [{ id: 'cup', ko: '컵', say: '사장님, 여기 컵이요!' }, { id: 'bowl', ko: '그릇', say: '사장님, 그릇이요!' }, { id: 'plate', ko: '접시', say: '사장님, 여기 접시 나갑니다!' }, { id: 'spoon', ko: '수저', say: '사장님, 수저 여기요!' }];
+WORD = { cup: '컵', bowl: '그릇', plate: '접시', spoon: '숟가락', chop: '젓가락' };
+DIFF = [{ ko: '초급', n: 2, from: 2.0, to: 1.4 }, { ko: '중급', n: 3, from: 1.5, to: 1.1 }, { ko: '고급', n: 4, from: 1.2, to: 0.8 }];
+PHASE = [{ at: 0, ko: '영업 시작', say: '자, 오늘도 잘 부탁해!' }, { at: 15, ko: '손님 입장', say: '손님 들어온다!' }, { at: 30, ko: '바쁜 시간', say: '슬슬 바빠진다!' }, { at: 45, ko: '피크타임', say: '야야! 빨리빨리!' }];
+VISIBLE = 3; EARN = 2000; FINE = 300; PASS = 7000; CAP = 8; LONG = 60;
+LEVELS = [{ en: 'Beginner', what: '컵, 그릇', tint: '#84d5a0' }, { en: 'Intermediate', what: '컵, 그릇, 접시', tint: '#8ec8fa' }, { en: 'Advanced', what: '컵, 그릇, 접시, 수저', tint: '#ffce63' }];
+constructor(props) { super(props); this.save = { best: [0, 0, 0], clear: [false, false, false], taught: false }; this.state = { tick: 0 }; this.g = this.scene(this.SCENE); }
+fresh(diff) { return { mode: 'play', diff, t: 0, pay: 0, fined: 0, empties: 0, miss: 0, ok: 0, items: [], fly: [], fx: [], count: [0, 0, 0, 0], id: 0, due: 0, voice: null }; }
+scene(name) {
+const put = (g, list) => { g.items = list.map((k, i) => ({ id: ++g.id, kind: k, p: 0.9 - i / this.VISIBLE, turn: i % 2 ? 1 : -1 })); };
+if (name === 'peak') { const g = this.fresh(2); g.mode = 'still'; g.t = 51; g.pay = 7100; g.miss = 3; g.ok = 44; g.count = [4, 8, 6, 5]; put(g, ['plate', 'chop', 'cup']); return g; }
+if (name === 'voice') { const g = this.fresh(1); g.mode = 'still'; g.t = 24; g.pay = 2000; g.ok = 17; g.count = [5, 0, 4, 0]; g.fx.push({ id: 90, x: 195, y: 560, text: '+₩2,000', p: 0, good: true, coin: true }); g.voice = { n: 1, text: this.CATS[1].say, left: 9 }; put(g, ['plate', 'cup', 'bowl']); return g; }
+if (name === 'easy') { const g = this.fresh(0); g.mode = 'still'; g.t = 4; g.count = [2, 1, 0, 0]; put(g, ['bowl', 'cup', 'bowl']); return g; }
+if (name === 'pass' || name === 'fail') { const g = this.fresh(name === 'pass' ? 0 : 1); g.mode = 'done'; g.t = 60; g.empties = name === 'pass' ? 4 : 3; g.miss = name === 'pass' ? 1 : 7; g.ok = name === 'pass' ? 35 : 40; g.fined = g.miss * this.FINE; g.pay = g.empties * this.EARN - g.fined; g.count = [3, 5, 2, 0]; return g; }
+if (name === 'title2') this.save = { best: [7700, 0, 0], clear: [true, false, false], taught: true };
+const g = this.fresh(this.START); g.mode = name === 'help' ? 'help' : name.startsWith('title') ? 'title' : 'idle'; return g;
+}
+componentWillUnmount() { cancelAnimationFrame(this.raf); }
+draw() { this.setState({ tick: this.state.tick + 1 }); }
+begin(diff) {
+cancelAnimationFrame(this.raf);
+this.g = this.fresh(diff); this.last = 0;
+const loop = (now) => { const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0; this.last = now; this.step(dt); this.draw(); if (this.g.mode === 'play') this.raf = requestAnimationFrame(loop); };
+this.raf = requestAnimationFrame(loop);
+}
+pace(t) { let p = 0; [[15, 0.33], [30, 0.33], [45, 0.34]].forEach(([at, add]) => { p += add * Math.min(1, Math.max(0, (t - at) / 3)); }); return p; }
+pick(g) { const n = this.DIFF[g.diff].n; if (!g.bag || !g.bag.length) { g.bag = []; for (let i = 0; i < n * 2; i++) g.bag.push(i % n); for (let i = g.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [g.bag[i], g.bag[j]] = [g.bag[j], g.bag[i]]; } } const c = this.CATS[g.bag.pop()].id; return c === 'spoon' && Math.random() < 0.5 ? 'chop' : c; }
+// Height at fall progress p (0 = hatch, 1 = counter). It speeds up like a real drop.
+dropY(p, floor) { return this.LAY.y0 - 54 + (floor - this.LAY.y0) * (0.35 * p + 0.65 * p * p); }
+step(dt) {
+const g = this.g, d = this.DIFF[g.diff], lay = this.LAY;
+g.t += dt;
+const every = d.from + (d.to - d.from) * this.pace(g.t), v = 1 / (every * this.VISIBLE), floor = lay.floor[d.n];
+g.due -= dt;
+if (g.due <= 0 && g.t < this.LONG) { g.items.push({ id: ++g.id, kind: this.pick(g), p: 0, turn: Math.random() < 0.5 ? -1 : 1 }); g.due += every; }
+g.items.forEach((i) => { i.p += v * dt; });
+while (g.items.length && g.items[0].p >= 1) { g.items.shift(); this.crash(lay.x, floor - 76, '놓쳤다!'); }
+g.fly.forEach((f) => { f.p += dt / 0.26; });
+g.fly.filter((f) => f.p >= 1).forEach((f) => { if (f.good) g.fx.push({ id: ++g.id, x: f.tx, y: f.ty - 30, text: '+1', p: 0, good: true }, { id: ++g.id, x: f.tx, y: f.ty, splash: true, p: 0 }); });
+g.fly = g.fly.filter((f) => f.p < 1);
+g.fx.forEach((f) => { f.p += dt / (f.stack || f.splash ? 0.45 : f.coin ? 1.2 : 0.8); });
+g.fx = g.fx.filter((f) => f.p < 1);
+if (g.voice && (g.voice.left -= dt) <= 0) g.voice = null;
+if (g.t >= this.LONG && !g.items.length && !g.fly.length) g.wait = (g.wait || 0) + dt; // last chance to empty full sinks
+if (g.wait > 0 && (g.wait > 3 || !g.count.some((c) => c >= this.CAP))) { g.mode = 'done'; this.save.best[g.diff] = Math.max(this.save.best[g.diff], g.pay); if (g.pay >= this.PASS) this.save.clear[g.diff] = true; }
+}
+crash(x, y, text) { const g = this.g; const cut = Math.min(g.pay, this.FINE); g.miss++; g.pay -= cut; g.fined += cut; g.fx.push({ id: ++g.id, x, y, text: cut ? '-₩' + cut : text, note: cut ? text : '', p: 0 }); }
+sort(n) {
+const g = this.g; if (g.mode !== 'play' || !g.items.length) return;
+const b = this.LAY.sinks[this.DIFF[g.diff].n][n], i = g.items.shift(), tx = b.l + b.w / 2, ty = b.t + b.h * 0.6;
+const right = (i.kind === 'chop' ? 'spoon' : i.kind) === this.CATS[n].id, full = g.count[n] >= this.CAP;
+if (right && !full) { g.ok++; g.count[n]++; } else this.crash(tx, ty, full ? '꽉 찼어요!' : '틀렸어요!');
+g.fly.push({ id: i.id, kind: i.kind, x: this.LAY.x, y: this.dropY(i.p, this.LAY.floor[this.DIFF[g.diff].n]) + 26, tx, ty, p: 0, good: right && !full });
+}
+empty(n) {
+const g = this.g; if (g.mode !== 'play' || g.count[n] < this.CAP) return;
+const b = this.LAY.sinks[this.DIFF[g.diff].n][n];
+g.count[n] = 0; g.empties++; g.pay += this.EARN;
+g.fx.push({ id: ++g.id, x: b.l + b.w / 2, y: b.t + 20, text: '+₩2,000', p: 0, good: true, coin: true }); g.fx.push({ id: ++g.id, x: b.l + b.w / 2, y: b.t + 40, stack: this.CATS[n].id, p: 0 });
+if (!g.voice) g.voice = { n, text: this.CATS[n].say, left: 1.7 };
+}
+down(n, e) { e.preventDefault(); this.touch = { n, y: e.clientY, x: e.clientX, id: e.pointerId, used: false }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} }
+move(n, e) { const t = this.touch; if (t && !t.used && t.id === e.pointerId && t.y - e.clientY > 24) { t.used = true; this.empty(n); } }
+up(n, e) { const t = this.touch; this.touch = null; if (t && !t.used && t.id === e.pointerId && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 24) this.sort(n); }
+key(n, e) { if (e.detail === 0) { if (this.g.count[n] >= this.CAP) this.empty(n); else this.sort(n); } }
+renderVals() {
+const g = this.g, lay = this.LAY, d = this.DIFF[g.diff], won = (n) => '₩' + n.toLocaleString('en-US'), px = (o) => Object.entries(o).map(([k, v]) => k + ': ' + Math.round(v) + 'px').join('; ');
+const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const blink = calm || Math.floor(g.t * 4) % 2 === 0;
+const live = g.mode === 'play' || g.mode === 'still';
+let ph = 0; this.PHASE.forEach((p, i) => { if (g.t >= p.at) ph = i; });
+let line = null; this.PHASE.forEach((p) => { const s = Math.max(0, p.at - 2); if (g.t >= s && g.t < s + 5) line = p.say; });
+if (g.mode === 'still') line = g.voice ? null : this.PHASE[ph].say;
+const left = Math.max(0, Math.ceil(this.LONG - g.t));
+const sinks = lay.sinks[d.n].map((b, n) => {
+const c = g.count[n], full = c >= this.CAP, inner = b.w - 24, cols = Math.min(5, Math.max(2, Math.floor(inner / 37))), rows = Math.ceil(this.CAP / cols), rise = Math.min(27, Math.floor((b.h - 92) / Math.max(1, rows - 1)) );
+const step = Math.min(46, (inner - 36) / (cols - 1)), off = (inner - 36 - step * (cols - 1)) / 2;
+const pile = Array.from({ length: c }, (_, k) => ({ src: this.IMG['m-' + this.CATS[n].id], at: px({ left: off + (k % cols) * step, bottom: 6 + Math.floor(k / cols) * rise }) }));
+return { ko: this.CATS[n].ko, count: c + '/' + this.CAP, full, pile, label: this.CATS[n].ko + ' ' + c + '/' + this.CAP + (full ? ', 비우기' : ''),
+box: px({ left: b.l, top: b.t, width: b.w, height: b.h }) + '; background: ' + (full ? (blink ? '#ffdf80' : '#efb849') : '#d5dcf5'),
+well: 'background: ' + (full ? '#c17a29' : '#5b9bdb'), water: 'height: ' + (full ? 100 : 34 + c * 5) + '%; background: ' + (full ? '#d99437' : '#8ec8fa'),
+down: (e) => this.down(n, e), move: (e) => this.move(n, e), up: (e) => this.up(n, e), stop: () => { this.touch = null; }, key: (e) => this.key(n, e) };
+});
+const names = this.props.names ?? '초급만', showWord = names === '항상' || (names === '초급만' && g.diff === 0);
+const act = g.items[0], floor = lay.floor[d.n];
+const items = g.items.map((i) => { const y = this.dropY(i.p, floor), len = Math.round((6 + i.p * 42) / 3) * 3, tilt = calm ? 0 : Math.round(Math.sin(i.p * 9) * 4) * 5 * i.turn;
+return { src: this.IMG[i.kind], word: this.WORD[i.kind], named: showWord && i === act, at: 'top: ' + Math.round(y - lay.y0) + 'px', spin: 'transform: rotate(' + tilt + 'deg)' + (i === act ? '; filter: drop-shadow(3px 0 #ffdf80) drop-shadow(-3px 0 #ffdf80) drop-shadow(0 3px #ffdf80) drop-shadow(0 -3px #ffdf80)' : ''),
+trail1: px({ top: -len - 3, height: len }), trail2: px({ top: -Math.round(len * 0.6) - 9, height: len * 0.6 }) }; });
+const near = act ? Math.max(0.25, act.p) : 0, shade = px({ left: lay.x - 33 * near, top: floor + 1, width: 66 * near, height: 8 });
+const fly = g.fly.map((f) => ({ src: this.IMG[f.kind], at: px({ left: f.x + (f.tx - f.x) * f.p - 30, top: f.y + (f.ty - f.y) * f.p - Math.sin(f.p * Math.PI) * 60 - 26 }) + '; transform: rotate(' + (calm ? 0 : Math.round(f.p * 6) * 15 * (f.tx < f.x ? -1 : 1)) + 'deg)' }));
+const drops = g.fx.filter((f) => f.splash).flatMap((f) => [-1, -0.4, 0.4, 1].map((k) => ({ at: px({ left: f.x + k * (15 + f.p * 36) - 4, top: f.y - Math.sin(f.p * Math.PI) * (Math.abs(k) < 1 ? 45 : 27) }) })));
+const pops = g.fx.filter((f) => f.text).map((f) => ({ text: f.text, note: f.note, bad: !f.good, at: px({ left: Math.min(320, Math.max(70, f.x)) - 70, top: f.y - 36 - Math.round(f.p * 10) * 3 }), tone: f.coin ? 'color: #efb849; font-size: 24px' : f.good ? 'color: #84d5a0' : 'color: #ff9b7d' }));
+const stacks = g.fx.filter((f) => f.stack).map((f) => ({ src: this.IMG['m-' + f.stack], at: px({ left: f.x - 18, top: f.y - f.p * 330 }) }));
+const pass = g.mode === 'done' && g.pay >= this.PASS;
+return { time: Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'), timeLook: 'color: ' + (left <= 15 && live ? '#ff9b7d' : '#eee5bf'), phase: this.PHASE[ph].ko, phaseLook: 'color: ' + ['#84d5a0', '#ffdf80', '#efb849', '#ff9b7d'][ph], pay: won(g.pay),
+steps: this.PHASE.map((p, i) => ({ look: 'background: ' + (i <= ph ? ['#84d5a0', '#ffdf80', '#efb849', '#e8694a'][i] : '#3b344d') })),
+boss: this.IMG[g.mode === 'done' ? (pass ? 'pleased' : 'furious') : ph === 3 ? 'furious' : ph === 0 ? 'pleased' : 'waiting'],
+line, hasLine: live && !!line, voice: g.voice ? g.voice.text : '', hasVoice: !!g.voice, voiceAt: g.voice ? (() => { const b = lay.sinks[d.n][g.voice.n]; return px({ left: b.l + 6, top: b.t + 48, width: b.w - 12, 'font-size': b.w > 150 ? 20 : 16, 'line-height': b.w > 150 ? 26 : 22 }); })() : '',
+bg: this.IMG[d.n === 4 ? 'bgA4' : 'bgA2'], drops, shade, falling: live,
+idle: g.mode === 'idle', done: g.mode === 'done', rush: ph === 3 && live, items, sinks, fly, pops, stacks,
+level: d.ko, title: g.mode === 'title', help: g.mode === 'help', helpButton: g.next == null ? 'Got it' : '영업 시작', passLine: won(this.PASS), heroSrc: this.IMG.hero, bowl: this.IMG.bowl, plate: this.IMG.plate, cup: this.IMG.cup, lock: this.IMG.lock, shards: this.IMG.shards,
+levels: this.LEVELS.map((x, i) => { const open = i === 0 || this.save.clear[i - 1]; return { ...x, n: i + 1, ko: this.DIFF[i].ko, open, shut: !open, clear: this.save.clear[i], fresh: !this.save.clear[i], best: this.save.best[i] ? won(this.save.best[i]) : '—',
+look: 'background: ' + (open ? '#eee5bf' : '#b9b3a6'), note: this.DIFF[i - 1] ? 'Clear ' + this.DIFF[i - 1].ko : '', name: this.DIFF[i].ko + ' ' + x.en + (open ? '' : ', locked'),
+pick: () => { if (!open) return; if (this.save.taught) this.begin(i); else { this.g.mode = 'help'; this.g.next = i; this.draw(); } } }; }),
+howTo: () => { this.g.mode = 'help'; this.g.next = null; this.draw(); },
+gotIt: () => { this.save.taught = true; if (this.g.next == null) { this.g.mode = 'title'; this.draw(); } else this.begin(this.g.next); },
+start: () => this.begin(g.diff),
+heading: pass ? '퇴근!' : '다시 해 볼까?', titleEn: pass ? 'Shift complete' : 'Below the ₩7,000 pass line', final: won(g.pay), acc: Math.round(g.ok / Math.max(1, g.ok + g.miss) * 100) + '%', miss: g.miss + '개', empties: g.empties + '번', earned: '+' + won(g.empties * this.EARN), fines: '-' + won(g.fined), payLook: 'color: ' + (pass ? '#2c6b50' : '#a8321f'),
+nextText: pass && g.diff < 2 ? this.DIFF[g.diff + 1].ko + ' 시작' : '다시 하기', next: () => { const n = pass && g.diff < 2 ? g.diff + 1 : g.diff; this.begin(n); },
+back: () => { cancelAnimationFrame(this.raf); this.g = this.scene('title'); this.draw(); } };
+}
+}
+
+start(Component);
+</script>
+</body>
+</html>

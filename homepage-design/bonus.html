@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonus level</title>
+<style>
+@font-face{font-family:GalmuriB;src:url('../fonts/Galmuri11-Bold.woff2') format('woff2')}
+@font-face{font-family:GalmuriS;src:url('../fonts/Galmuri7.woff2') format('woff2')}
+body{margin:0}
+a{color:#ffffff;text-decoration:none}a:hover{color:#ffdf80}
+button{cursor:pointer;border-radius:0}
+button:focus-visible,a:focus-visible{outline:4px solid #ffdf80;outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="screen"></main>
+<template id="view">
+<div style="position: relative; width: 100%; min-height: 100vh; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; background: #1d1838">
+<div style="background: #17111d"><div style="width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px"><a href="stages.html" style="font-family: GalmuriB, monospace; font-size: 20px; min-height: 48px; display: flex; align-items: center; padding: 0 14px; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; box-sizing: border-box">Back</a><span style="font-family: GalmuriB, monospace; font-size: 24px; color: #d9d3f7">Bonus level</span></div></div>
+<div style="width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; flex: 1; padding: 28px 16px 20px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 22px; text-align: center">
+<div><h1 lang="ko" style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 52px; line-height: 60px; color: #ffffff">야간 근무</h1><p style="margin: 6px 0 0; font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px; color: #c9bdf5">Night shift</p></div>
+<img src="art/night.png" alt="The restaurant at night, with small friendly ghosts and blue flames around it" style="width: 354px; height: 216px; border: 6px solid #0f0b18; outline: 3px solid #8f83c9; image-rendering: pixelated; display: block">
+<p style="margin: 0; font-size: 16px; line-height: 24px; color: #ffffff">The restaurant should be closed.<br>So who is ordering?</p>
+<div style="background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; width: 100%; max-width: 418px; box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><span>Hourly pay</span><span style="font-family: GalmuriB, monospace; font-size: 34px; line-height: 40px; color: #7b3f12">₩21,400</span><span>Twice the usual ₩10,700</span></div>
+<button style="font-family: GalmuriB, monospace; width: 100%; max-width: 418px; min-height: 72px; font-size: 26px; background: #5a3fa0; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #9a80e0, inset -3px -3px #35236b">Start night shift</button>
+</div></div>
+</template>
+<script src="screen.js"></script>
+<script>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+
+start(Component);
+</script>
+</body>
+</html>
