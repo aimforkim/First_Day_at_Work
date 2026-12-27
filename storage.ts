@@ -1,16 +1,26 @@
 import { levels, phrases, type Missed } from './game/phrases.ts'
+import { readWallet, type Wallet } from './game/wallet.ts'
 
 const key = 'first-day.v1'
-interface Save { scores: number[]; played: number; best: number; taught: boolean; missed: Missed }
-const empty = (): Save => ({scores:levels.map(()=>0), played:0, best:0, taught:false, missed:{}})
+export interface DishProgress { best: number[]; clear: boolean[]; taught: boolean }
+export interface Save { wallet: Wallet; dishes: DishProgress; scores: number[]; played: number; best: number; taught: boolean; missed: Missed }
+const empty = (): Save => ({wallet:readWallet(), dishes:readDishes(), scores:levels.map(()=>0), played:0, best:0, taught:false, missed:{}})
 const count = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : 0
+
+function readDishes(raw?: Partial<DishProgress>): DishProgress {
+  return {
+    best: [0,1,2].map(i=>count(raw?.best?.[i])),
+    clear: [0,1,2].map(i=>raw?.clear?.[i]===true),
+    taught: raw?.taught===true
+  }
+}
 
 export function load(): Save {
   try {
     const raw = JSON.parse(localStorage.getItem(key) ?? '{}')
     const missed: Missed = {}
     for (const {id} of phrases) if (raw.missed?.[id] === 0 || raw.missed?.[id] === 1) missed[id] = raw.missed[id]
-    return {scores:levels.map((_,i)=>count(raw.scores?.[i])), played:count(raw.played), best:count(raw.best), taught:raw.taught === true, missed}
+    return {wallet:readWallet(raw.wallet), dishes:readDishes(raw.dishes), scores:levels.map((_,i)=>count(raw.scores?.[i])), played:count(raw.played), best:count(raw.best), taught:raw.taught === true, missed}
   } catch { return empty() }
 }
 export function save(data: Save) {

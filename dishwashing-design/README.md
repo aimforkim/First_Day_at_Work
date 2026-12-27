@@ -1,6 +1,6 @@
 # 설거지 (Restaurant level 1) design mockup
 
-Open `index.html` in a browser. This is a playable design, not part of the game yet, and nothing in the game uses it.
+Open `index.html` in a browser for standalone play. The main game embeds this prototype under Restaurant and saves progress and completed shift pay in the main game save.
 
 - `index.html`: start screen, How to play, the shift, and the result.
 - `screen.js`: the small script that draws the page.

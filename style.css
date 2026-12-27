@@ -1,5 +1,7 @@
 @font-face{font-family:Galmuri;src:url('./fonts/Galmuri11-Bold.woff2')}@font-face{font-family:Galmuri7;src:url('./fonts/Galmuri7.woff2')}
 :root{--ink:#17111d;--paper:#eee5bf;--gold:#efb849;--navy:#30395e}
+/* Keep mobile text inflation in sync with the scaled game artwork. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#181520;color:var(--ink);font:24px Galmuri,monospace;display:grid;place-items:center}
 #stage{position:relative;width:390px;height:844px;flex:none;overflow:hidden;background:url('./art/store-background.png') left top/390px 846px no-repeat;image-rendering:pixelated;transform-origin:center;grid-area:1/1}
 body{grid-template:100% / 100%}button{font:inherit;color:inherit;border-radius:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}button:active:not(:disabled){translate:0 2px}button:disabled{cursor:default}

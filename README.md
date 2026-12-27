@@ -29,7 +29,11 @@ npm ci
 npm run dev -- --host 0.0.0.0
 ```
 
-Open Vite's Local address on the computer or its Network address on a phone connected to the same Wi-Fi. Select a level to start. Tap the clock to pause. Switching away from the game also pauses it. Resume restarts interrupted speech and continues the same request.
+Open Vite's Local address on the computer or its Network address on a phone connected to the same Wi-Fi. Play in portrait.
+
+Start at Home with ₩32,100. Tap a bill to pay it. Due dates are informational. Choose **Go to work → Restaurant → Dishwashing → Beginner** to earn more. Tap the matching sink, then swipe up when it fills. Only completed shifts credit the wallet. This prototype has no audio.
+
+The browser saves the wallet, paid bills and game progress locally. The convenience store and both secret workplaces are locked. Existing convenience store scores are preserved.
 
 ## Test and build
 

@@ -7,6 +7,7 @@
 <style>
 @font-face{font-family:GalmuriB;src:url('../fonts/Galmuri11-Bold.woff2') format('woff2')}
 @font-face{font-family:GalmuriS;src:url('../fonts/Galmuri7.woff2') format('woff2')}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;height:100%;overflow:hidden;background:#181321}
 #screen{position:absolute;left:50%;top:50%;width:390px;height:844px}
 a{color:#30395e}a:hover{color:#1d213b}
@@ -100,7 +101,13 @@ DIFF = [{ ko: '초급', n: 2, from: 2.0, to: 1.4 }, { ko: '중급', n: 3, from: 
 PHASE = [{ at: 0, ko: '영업 시작', say: '자, 오늘도 잘 부탁해!' }, { at: 15, ko: '손님 입장', say: '손님 들어온다!' }, { at: 30, ko: '바쁜 시간', say: '슬슬 바빠진다!' }, { at: 45, ko: '피크타임', say: '야야! 빨리빨리!' }];
 VISIBLE = 3; EARN = 2000; FINE = 300; PASS = 7000; CAP = 8; LONG = 60;
 LEVELS = [{ en: 'Beginner', what: '컵, 그릇', tint: '#84d5a0' }, { en: 'Intermediate', what: '컵, 그릇, 접시', tint: '#8ec8fa' }, { en: 'Advanced', what: '컵, 그릇, 접시, 수저', tint: '#ffce63' }];
-constructor(props) { super(props); this.save = { best: [0, 0, 0], clear: [false, false, false], taught: false }; this.state = { tick: 0 }; this.g = this.scene(this.SCENE); }
+constructor(props) {
+  super(props);
+  this.host = window.frameElement?.matches('[data-dish-progress]') ? window.frameElement : null;
+  this.save = this.host ? JSON.parse(this.host.dataset.dishProgress) : { best: [0, 0, 0], clear: [false, false, false], taught: false };
+  this.state = { tick: 0 };
+  this.g = this.scene(this.SCENE);
+}
 fresh(diff) { return { mode: 'play', diff, t: 0, pay: 0, fined: 0, empties: 0, miss: 0, ok: 0, items: [], fly: [], fx: [], count: [0, 0, 0, 0], id: 0, due: 0, voice: null }; }
 scene(name) {
 const put = (g, list) => { g.items = list.map((k, i) => ({ id: ++g.id, kind: k, p: 0.9 - i / this.VISIBLE, turn: i % 2 ? 1 : -1 })); };
@@ -114,6 +121,7 @@ const g = this.fresh(this.START); g.mode = name === 'help' ? 'help' : name.start
 componentWillUnmount() { cancelAnimationFrame(this.raf); }
 draw() { this.setState({ tick: this.state.tick + 1 }); }
 begin(diff) {
+this.host?.dispatchEvent(new Event('dish-start'));
 cancelAnimationFrame(this.raf);
 this.g = this.fresh(diff); this.last = 0;
 const loop = (now) => { const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0; this.last = now; this.step(dt); this.draw(); if (this.g.mode === 'play') this.raf = requestAnimationFrame(loop); };
@@ -138,7 +146,12 @@ g.fx.forEach((f) => { f.p += dt / (f.stack || f.splash ? 0.45 : f.coin ? 1.2 : 0
 g.fx = g.fx.filter((f) => f.p < 1);
 if (g.voice && (g.voice.left -= dt) <= 0) g.voice = null;
 if (g.t >= this.LONG && !g.items.length && !g.fly.length) g.wait = (g.wait || 0) + dt; // last chance to empty full sinks
-if (g.wait > 0 && (g.wait > 3 || !g.count.some((c) => c >= this.CAP))) { g.mode = 'done'; this.save.best[g.diff] = Math.max(this.save.best[g.diff], g.pay); if (g.pay >= this.PASS) this.save.clear[g.diff] = true; }
+if (g.wait > 0 && (g.wait > 3 || !g.count.some((c) => c >= this.CAP))) {
+  g.mode = 'done';
+  this.save.best[g.diff] = Math.max(this.save.best[g.diff], g.pay);
+  if (g.pay >= this.PASS) this.save.clear[g.diff] = true;
+  this.host?.dispatchEvent(new CustomEvent('dish-finish', { detail: { pay: g.pay, progress: this.save } }));
+}
 }
 crash(x, y, text) { const g = this.g; const cut = Math.min(g.pay, this.FINE); g.miss++; g.pay -= cut; g.fined += cut; g.fx.push({ id: ++g.id, x, y, text: cut ? '-₩' + cut : text, note: cut ? text : '', p: 0 }); }
 sort(n) {

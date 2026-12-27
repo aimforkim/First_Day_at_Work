@@ -8,22 +8,38 @@ import { title } from './ui/title.ts'
 import { help } from './ui/help.ts'
 import { paused } from './ui/paused.ts'
 import { results } from './ui/results.ts'
+import { home, workplaces } from './ui/home.ts'
+import { dishwashing } from './ui/dishwashing.ts'
+import { creditPay } from './game/wallet.ts'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
-const sound = new StoreAudio()
+let sound: StoreAudio
+const storeOpen = false
 const profile = load()
 const debug = new URLSearchParams(location.search).get('debug') === '1'
 let selected: Level = 1
 let game: Shift
 let draw: ReturnType<typeof shiftView>
-let screen: 'title'|'help'|'shift'|'paused'|'results' = 'title'
+let screen: 'hub'|'title'|'help'|'shift'|'paused'|'results' = 'hub'
 let spokenId = 0, frameId = 0, last = 0
 let interrupted = false
 let currentRate = 1
-let voiceWasAvailable = sound.available
+let voiceWasAvailable = false
 let savedSnapshot = ''
 
 function size() {
+  if (screen==='hub') {
+    stage.style.transform=''
+    // Keep cards legible on short phones and let the menu scroll within the safe area.
+    const {width,height}=stage.getBoundingClientRect()
+    const style=getComputedStyle(stage)
+    const available=height-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)
+    const menuScale=Math.min(1,width/450)
+    stage.style.setProperty('--menu-scale',String(menuScale))
+    stage.style.setProperty('--menu-height',Math.min(890,Math.floor(available/menuScale))+'px')
+    stage.style.setProperty('--room-scale',String(Math.min(1,width/450,available/800)))
+    return
+  }
   const w = document.documentElement.clientWidth, h = document.documentElement.clientHeight
   stage.style.transform = 'scale('+Math.min(w/390,h/844)+')'
 }
@@ -42,14 +58,35 @@ function enableAfterPreload(button: HTMLButtonElement) {
   })
 }
 
+function openHub() {
+  sound?.silence()
+  screen='hub'
+  stage.classList.add('hub')
+  stage.scrollTop=0
+  size()
+}
+function showHome() {
+  openHub()
+  home(stage,profile,()=>showJobs())
+}
+function showJobs(restaurantOpen=false) {
+  openHub()
+  workplaces(stage,profile,showHome,()=>{
+    openHub()
+    dishwashing(stage,profile,()=>showJobs(true),showHome)
+  },showTitle,storeOpen,restaurantOpen)
+}
 function showTitle() {
   screen = 'title'
+  stage.classList.remove('hub')
+  size()
+  sound ??= new StoreAudio()
   sound.silence()
   title(stage,profile.scores,level=>{
     selected=level
     if (profile.taught) start()
     else showHelp(true)
-  },()=>showHelp(false))
+  },()=>showHelp(false),()=>showJobs())
   if (profile.taught && sound.loading) {
     const buttons=stage.querySelectorAll<HTMLButtonElement>('[data-level]')
     buttons.forEach(b=>b.disabled=true)
@@ -172,6 +209,8 @@ function pause() {
 }
 
 function finish() {
+  if (screen!=='shift' && screen!=='paused') return
+  if (game.left<=0) creditPay(profile.wallet,game.earned)
   screen='results'
   stage.classList.remove('is-paused')
   cancelAnimationFrame(frameId)
@@ -180,7 +219,7 @@ function finish() {
   profile.best=Math.max(profile.best,game.earned)
   profile.missed={...game.saved}
   save(profile)
-  results(stage,game,line=>sound.canPlay(line),start,showTitle,(line,button)=>{
+  results(stage,game,line=>sound.canPlay(line),start,showTitle,showHome,(line,button)=>{
     sound.unlock()
     stage.querySelectorAll<HTMLButtonElement>('.play-line').forEach(b=>b.disabled=b.dataset.missing==='true')
     button.disabled=true
@@ -199,10 +238,10 @@ function finish() {
 function background() {
   if (screen==='shift') pause()
   else {
-    sound.silence()
+    sound?.silence()
     stage.querySelectorAll<HTMLButtonElement>('.play-line').forEach(b=>b.disabled=b.dataset.missing==='true')
   }
 }
 document.addEventListener('visibilitychange',()=>{if (document.hidden) background()})
 window.addEventListener('pagehide',background)
-showTitle()
+showHome()

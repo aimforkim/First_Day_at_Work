@@ -9,7 +9,7 @@ const labels = [
   ['Advanced','Tricky requests']
 ]
 
-export function title(stage: HTMLElement, scores: number[], start: (level: Level) => void, help: () => void) {
+export function title(stage: HTMLElement, scores: number[], start: (level: Level) => void, help: () => void, back: () => void) {
   stage.innerHTML = `<div class="shop-stripe"></div>
     <h1 class="store-sign">First Day <small>AT WORK</small></h1>
     <div class="scene welcome">${sprite({id:0,character:0},0,0)}</div>
@@ -24,10 +24,11 @@ export function title(stage: HTMLElement, scores: number[], start: (level: Level
           <small>${scores[i] ? money(scores[i]) : '—'}</small></span>
         </button>`
       }).join('')}
-      <button class="key primary" id="help">How to play</button>
+      <div class="result-actions"><button class="key" id="jobs">Workplaces</button><button class="key primary" id="help">How to play</button></div>
     </section>`
   levels.forEach(level=>{
     stage.querySelector<HTMLButtonElement>(`[data-level="${level}"]`)!.onclick=()=>start(level)
   })
   stage.querySelector<HTMLButtonElement>('#help')!.onclick = help
+  stage.querySelector<HTMLButtonElement>('#jobs')!.onclick = back
 }
