@@ -9,6 +9,7 @@ import { help } from './ui/help.ts'
 import { paused } from './ui/paused.ts'
 import { results } from './ui/results.ts'
 import { home, workplaces } from './ui/home.ts'
+import roomTrack from './homepage-design/room.mp3'
 import { restaurantJob } from './ui/restaurant.ts'
 import { creditPay } from './game/wallet.ts'
 
@@ -65,19 +66,40 @@ function openHub() {
   stage.scrollTop=0
   size()
 }
+const roomMusic = new Audio(roomTrack)
+roomMusic.loop = true
+function syncRoomMusic() {
+  if (document.hidden || !stage.querySelector('.room, .workplaces')) {
+    roomMusic.pause()
+  } else if (roomMusic.paused) {
+    void roomMusic.play().catch(error => {
+      if (!['NotAllowedError','AbortError'].includes(error.name)) console.warn('Could not play room music', error)
+    })
+  }
+}
+// Mobile browsers may require a gesture before the first playback.
+stage.addEventListener('click', syncRoomMusic)
+document.addEventListener('visibilitychange', syncRoomMusic)
+window.addEventListener('pagehide', () => roomMusic.pause())
+window.addEventListener('pageshow', syncRoomMusic)
+
 function showHome() {
   openHub()
   home(stage,profile,()=>showJobs())
+  syncRoomMusic()
 }
 function showJobs(restaurantOpen=false) {
   openHub()
   workplaces(stage,profile,showHome,showRestaurantJob,showTitle,storeOpen,restaurantOpen)
+  syncRoomMusic()
 }
 function showRestaurantJob(job: 'dish' | 'kitchen') {
+  roomMusic.pause()
   openHub()
   restaurantJob(stage,profile,job,()=>showJobs(true),showHome)
 }
 function showTitle() {
+  roomMusic.pause()
   screen = 'title'
   stage.classList.remove('hub')
   size()

@@ -7,12 +7,13 @@ import { creditPay } from '../game/wallet.ts'
 import { readKitchen, save, type Save, type DishProgress, type KitchenProgress } from '../storage.ts'
 import { money } from './shift.ts'
 
-const assets = import.meta.glob(['../dishwashing-design/art/*.png', '../kitchen-design/art/*.png', '../kitchen-design/audio/*.wav', '../fonts/*.woff2'],
+const assets = import.meta.glob(['../dishwashing-design/art/*.png', '../kitchen-design/art/*.png',
+  '../kitchen-design/audio/*.wav', '../kitchen-design/sfx/*.{wav,mp3}', '../fonts/*.woff2'],
   { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
 function embed(template: string, folder: string, renderer: string) {
   return template
-    .replace(/(art\/[\w-]+\.png|audio\/[\w-]+\.wav|\.\.\/fonts\/[\w-]+\.woff2)/g, path =>
+    .replace(/(art\/[\w-]+\.png|(?:audio|sfx)\/[\w-]+\.(?:wav|mp3)|\.\.\/fonts\/[\w-]+\.woff2)/g, path =>
       assets[path.startsWith('../') ? path : '../' + folder + '/' + path])
     .replace('<script src="screen.js"></script>', () => '<script>' + renderer + '</script>')
 }

@@ -221,7 +221,11 @@ constructor(props) {
   this.state = { tick: 0 };
   this.g = this.scene(this.props.scene ?? 'title', Number(this.props.level ?? 0));
 }
-componentWillUnmount() { cancelAnimationFrame(this.raf); this.hush(); }
+componentWillUnmount() {
+  cancelAnimationFrame(this.raf); this.hush(); this.ctx?.close();
+  this.music?.pause();
+  document.removeEventListener('visibilitychange', this.syncMusic);
+}
 draw() { this.setState({ tick: this.state.tick + 1 }); }
 keep() { try { if (this.solo && !this.host) localStorage.setItem('first-day.kitchen-v2', JSON.stringify(this.save)); } catch (_) { /* play on */ } }
 tell(name, detail) { this.host?.dispatchEvent(new CustomEvent('kitchen-' + name, { detail })); }
@@ -254,10 +258,23 @@ scene(name, level) {
   return g;
 }
 won(n) { return '₩' + n.toLocaleString('en-US'); }
-go(mode) { cancelAnimationFrame(this.raf); this.raf = 0; this.hush(); this.g.mode = mode; this.draw(); }
+go(mode) { cancelAnimationFrame(this.raf); this.raf = 0; this.hush(); this.music?.pause(); this.g.mode = mode; this.draw(); }
 begin(level) { cancelAnimationFrame(this.raf); this.raf = 0; this.unlock(); this.g = this.fresh(level); this.tell('start'); this.speak(); this.wake(); this.draw(); }
 wake() {
   this.g.hold = false; if (this.raf) return; this.last = 0;
+  if (!this.music) {
+    this.music = new Audio('sfx/snack-bar.mp3');
+    this.music.loop = true;
+    this.syncMusic = () => {
+      if (document.hidden) this.hush();
+      if (document.hidden || this.g.mode !== 'play') this.music.pause();
+      else this.music.play().catch(error => {
+        if (error.name !== 'AbortError') console.warn('Could not play kitchen music', error);
+      });
+    };
+    document.addEventListener('visibilitychange', this.syncMusic);
+  }
+  this.syncMusic();
   const loop = now => {
     const dt = this.last ? Math.min(.25, (now - this.last) / 1000) : 0; this.last = now; this.step(dt); this.draw();
     this.raf = this.g.mode === 'play' ? requestAnimationFrame(loop) : 0;
@@ -272,6 +289,7 @@ step(dt) {
   if (!s.left) this.finish();
 }
 finish() {
+  if (this.music) { this.music.pause(); this.music.currentTime = 0; }
   const g = this.g; g.s.over = true; g.mode = 'done'; g.fx = []; this.hush(); this.sfx('end');
   this.tell('finish', { pay: g.s.earned, progress: this.save });
 }
@@ -313,9 +331,71 @@ use(act) {
   this.keep(); if (r.order) this.speak(); this.draw();
 }
 // ---- sound ----
-// No audio yet. Fill these four in and the rest of the game already calls them at the right moments.
-unlock() {} // on Play, Resume and the first tap: browsers only allow sound after a tap
-speak(rate = 1) {} // the chef says this.g.s.now.ko. Repeat passes 1, Slow passes 0.75. Set this.talking while he speaks to move his mouth
+unlock() {
+  if (!window.AudioContext) return;
+  if (!this.ctx) {
+    const ctx = this.ctx = new AudioContext();
+    const clips = {
+      pick: 'sfx/pick.wav', wash: 'sfx/wash.wav', chop: 'sfx/chop.wav', add: 'sfx/add.wav',
+      wrong: 'sfx/wrong.wav', coin: 'sfx/coin.wav', clear: 'sfx/clear.wav', end: 'sfx/end.wav'
+    };
+    this.buffers = {};
+    for (const [name, url] of Object.entries(clips)) {
+      this.buffers[name] = fetch(url).then(r => r.arrayBuffer())
+        .then(data => ctx.decodeAudioData(data)).catch(() => null);
+    }
+  }
+  if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+}
+CHEF_AUDIO = {
+  '떡 넣어': 'audio/chef-tteok-add.wav',
+  '물 넣어': 'audio/chef-water-add.wav',
+  '고추장 넣어': 'audio/chef-gochujang-add.wav',
+  '설탕 넣어': 'audio/chef-sugar-add.wav',
+  '대파 씻어': 'audio/chef-pa-wash.wav',
+  '양파 씻어': 'audio/chef-onion-wash.wav',
+  '양파 썰어': 'audio/chef-onion-chop.wav',
+  '대파 넣어': 'audio/chef-pa-add.wav',
+  '떡이랑 대파 썰어': 'audio/chef-tteok-pa-chop.wav',
+  '양파랑 대파 썰어': 'audio/chef-onion-pa-chop.wav',
+  '물이랑 고추장 넣어': 'audio/chef-water-gochujang-add.wav',
+  '물이랑 설탕 넣어': 'audio/chef-water-sugar-add.wav',
+  '양파랑 대파 넣어': 'audio/chef-onion-pa-add.wav',
+  '떡이랑 양파 넣어': 'audio/chef-tteok-onion-add.wav',
+  '떡 썰고 넣어': 'audio/chef-tteok-chop-add.wav',
+  '대파 씻고 썰어': 'audio/chef-pa-wash-chop.wav',
+  '어묵 썰고 넣어': 'audio/chef-eomuk-chop-add.wav',
+  '양파 썰고 넣어': 'audio/chef-onion-chop-add.wav',
+  '대파 썰고 넣어': 'audio/chef-pa-chop-add.wav',
+  '양파랑 대파 씻어': 'audio/chef-onion-pa-wash.wav',
+  '떡이랑 어묵 썰어': 'audio/chef-tteok-eomuk-chop.wav',
+  '떡이랑 어묵 넣어': 'audio/chef-tteok-eomuk-add.wav',
+  '떡이랑 대파 넣어': 'audio/chef-tteok-pa-add.wav',
+  '어묵이랑 양파 넣어': 'audio/chef-eomuk-onion-add.wav',
+  '어묵이랑 대파 넣어': 'audio/chef-eomuk-pa-add.wav',
+  '떡 썰어': 'audio/chef-tteok-chop.wav',
+  '고추장이랑 설탕 넣어': 'audio/chef-gochujang-sugar-add.wav',
+  '양파 씻고 썰어': 'audio/chef-onion-wash-chop.wav'
+};
+speak(rate = 1) {
+  this.hush();
+  const url = this.CHEF_AUDIO[this.g.s.now.ko];
+  if (!url || document.hidden) return;
+  const clip = this.chefClip = new Audio(url);
+  clip.defaultPlaybackRate = clip.playbackRate = rate;
+  clip.preservesPitch = true;
+  clip.onplaying = () => {
+    if (this.chefClip === clip) this.talking = true;
+  };
+  const done = () => {
+    if (this.chefClip === clip) {
+      this.talking = false;
+      this.chefClip = null;
+    }
+  };
+  clip.onended = done;
+  clip.play().catch(done);
+}
 hearTip(id) {
   this.hush();
   const clip = new Audio(this.TIP_AUDIO[id]);
@@ -328,11 +408,25 @@ hearTip(id) {
   this.draw();
 }
 hush() {
+  this.chefClip?.pause();
+  this.chefClip = null;
+  this.talking = false;
   this.tipClip?.pause();
   this.tipClip = null;
   this.tipFailed = false;
 }
-sfx(name) {} // pick, wash, chop, add, wrong, coin, clear, end
+async sfx(name) {
+  const ctx = this.ctx, shift = this.g;
+  if (!ctx || document.hidden) return;
+  // Let the ingredient land before the pay and level-clear sounds.
+  const start = ctx.currentTime + ({ add: .24, coin: .50, clear: .93 }[name] || 0);
+  const buffer = await this.buffers[name];
+  if (!buffer || ctx.state === 'closed' || document.hidden || shift !== this.g) return;
+  const sound = ctx.createBufferSource();
+  sound.buffer = buffer;
+  sound.connect(ctx.destination);
+  sound.start(start);
+}
 // ---- what the page shows ----
 renderVals() {
   const g = this.g, s = g.s, K = this.KIT, L = K.LEVELS[g.level], I = this.IMG, o = s.now, st = s.state, won = this.won;
