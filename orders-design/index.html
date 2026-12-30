@@ -16,6 +16,7 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 @media (prefers-reduced-motion: no-preference){
   .counter-customer{transform:translate(var(--approach-x,0px),var(--approach-y,0px)) scale(var(--approach-scale,1))}
 }
+.result-en{display:block;font:15px/18px GalmuriS,monospace}
 </style>
 </head>
 <body>
@@ -101,8 +102,8 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 28px">오늘 급여</span><span style="font-family: GalmuriB, monospace; font-size: 32px; line-height: 38px; {{ wageLook }}">{{ pay }}</span></div></div>
 <sc-if value="{{ hasReview }}" hint-placeholder-val="{{ false }}"><div style="text-align: left"><div style="text-align: center; font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">Orders to review</div>
 <sc-for list="{{ review }}" as="o" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 2px dotted #b6aa81"><span style="line-height: 18px"><span style="display: block; font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">{{ o.ko }}</span>{{ o.en }}</span></div></sc-for></div></sc-if>
-<button onClick="{{ next }}" style="height: 63px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">{{ nextText }}</button>
-<button onClick="{{ back }}" style="height: 51px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px">난이도 고르기</button>
+<button onClick="{{ next }}" style="height: 63px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px"><span lang="ko">{{ nextText }}</span><span lang="en" class="result-en">{{ nextEnglish }}</span></button>
+<button onClick="{{ back }}" style="height: 51px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px"><span lang="ko">난이도 고르기</span><span lang="en" class="result-en">Choose difficulty</span></button>
 </div></sc-if>
 
 </div>
@@ -279,7 +280,8 @@ renderVals() {
     phrases: [...(g.lv > 1 ? [{ ko: '김밥 두 줄이랑 라면', en: '이랑 = and' }, { ko: '더 있어요!', en: 'There’s more' }] : []), ...(V.place ? [{ ko: '먹고 갈게요', en: 'Eat here' }, { ko: '포장이요', en: 'Take out' }] : []), { ko: '카드로 할게요', en: 'I’ll pay by card' }, { ko: '현금으로 할게요', en: 'I’ll pay in cash' }],
     face2: ok ? 0 : 2, heading: ok ? '퇴근!' : '다시 해 볼까?', sub: ok ? (more ? this.LEVELS[g.lv + 1].ko + ' is open' : 'You finished 분식 주문 받기!') : 'Serve ' + this.GOAL + ' customers to clear', made: g.served + '건', wrong: g.wrong + '번', wageLook: 'color: ' + (g.earned ? '#2c6b50' : '#a8321f'),
     hasReview: review.length > 0, review: review.map(([id, n]) => ({ ko: M[id].ko + ' ' + M[id].say[n], en: n + ' ' + M[id].of[0] + (n > 1 ? 's' : '') + ' of ' + M[id].of[1] })), doneAt: 'top: ' + top + 'px',
-    nextText: more ? this.LEVELS[g.lv + 1].ko + ' 시작' : '다시 하기', next: () => { if (!more) return this.begin(g.lv); this.g = this.fresh(g.lv + 1); this.go('ready'); },
+    nextText: more ? this.LEVELS[g.lv + 1].ko + ' 시작' : '다시 하기',
+    nextEnglish: more ? 'Start ' + this.LEVELS[g.lv + 1].en : 'Play again', next: () => { if (!more) return this.begin(g.lv); this.g = this.fresh(g.lv + 1); this.go('ready'); },
     levels: this.LEVELS.map((x, i) => { const open = i === 0 || this.save.clear[i - 1], best = this.save.best[i]; return { ko: x.ko, en: x.en, tint: x.tint, n: i + 1, open, shut: !open, clear: this.save.clear[i], fresh: !this.save.clear[i], best: best ? best + ' served' : '—', look: 'background: ' + (open ? '#eee5bf' : '#b9b3a6'), note: i ? 'Clear ' + this.LEVELS[i - 1].ko : '', name: x.ko + ' ' + x.en + (open ? '' : ', locked'), pick: () => { if (!open) return; this.g = this.fresh(i); this.go('ready'); } }; }),
     line1: g.mode === 'ready' || (g.mode === 'tip' && g.from !== 'pause') ? '안녕하세요!' : g.talk ? g.talk.a : g.placed ? '' : says, line2: g.talk || g.mode === 'ready' || (g.mode === 'tip' && g.from !== 'pause') ? '' : g.placed ? says : then, bubbleLook: g.talk ? 'background: #ffd0c0' : '',
     approachStyle,

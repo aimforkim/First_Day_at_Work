@@ -13,6 +13,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#181321}
 a{color:#30395e}a:hover{color:#1d213b}
 button{border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
+.result-en{display:block;font:15px/18px GalmuriS,monospace}
 </style>
 </head>
 <body>
@@ -56,8 +57,8 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 <div style="display: flex; justify-content: space-between"><span>실수 {{ miss }}</span><span>{{ fines }}</span></div>
 <div style="display: flex; justify-content: space-between"><span>정확도</span><span>{{ acc }}</span></div>
 <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 28px">오늘 급여</span><span style="font-family: GalmuriB, monospace; font-size: 32px; line-height: 38px; {{ payLook }}">{{ final }}</span></div></div>
-<button onClick="{{ next }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">{{ nextText }}</button>
-<button onClick="{{ back }}" style="height: 54px; padding: 0; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px; color: #17111d">난이도 고르기</button>
+<button onClick="{{ next }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px"><span lang="ko">{{ nextText }}</span><span lang="en" class="result-en">{{ nextEnglish }}</span></button>
+<button onClick="{{ back }}" style="height: 54px; padding: 0; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px; color: #17111d"><span lang="ko">난이도 고르기</span><span lang="en" class="result-en">Choose difficulty</span></button>
 </div>
 <img src="{{ boss }}" alt="" style="position: absolute; left: 0; top: 72px; width: 120px; height: 168px; image-rendering: pixelated"></sc-if>
 <sc-if value="{{ title }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; overflow: hidden; background: #181321">
@@ -215,7 +216,8 @@ howTo: () => { this.g.mode = 'help'; this.g.next = null; this.draw(); },
 gotIt: () => { this.save.taught = true; if (this.g.next == null) { this.g.mode = 'title'; this.draw(); } else this.begin(this.g.next); },
 start: () => this.begin(g.diff),
 heading: pass ? '퇴근!' : '다시 해 볼까?', titleEn: pass ? 'Shift complete' : 'Below the ₩7,000 pass line', final: won(g.pay), acc: Math.round(g.ok / Math.max(1, g.ok + g.miss) * 100) + '%', miss: g.miss + '개', empties: g.empties + '번', earned: '+' + won(g.empties * this.EARN), fines: '-' + won(g.fined), payLook: 'color: ' + (pass ? '#2c6b50' : '#a8321f'),
-nextText: pass && g.diff < 2 ? this.DIFF[g.diff + 1].ko + ' 시작' : '다시 하기', next: () => { const n = pass && g.diff < 2 ? g.diff + 1 : g.diff; this.begin(n); },
+nextText: pass && g.diff < 2 ? this.DIFF[g.diff + 1].ko + ' 시작' : '다시 하기',
+    nextEnglish: pass && g.diff < 2 ? 'Start ' + this.LEVELS[g.diff + 1].en : 'Play again', next: () => { const n = pass && g.diff < 2 ? g.diff + 1 : g.diff; this.begin(n); },
 back: () => { cancelAnimationFrame(this.raf); this.g = this.scene('title'); this.draw(); } };
 }
 }

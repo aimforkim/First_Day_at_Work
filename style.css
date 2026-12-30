@@ -68,6 +68,8 @@ body{grid-template:100% / 100%}button{font:inherit;color:inherit;border-radius:0
 .record .stars{gap:3px}
 .record .stars i{width:21px;height:21px}
 .selector #help{margin-top:6px;font-size:21px}
+.result-actions button{padding:4px 6px}
+.result-actions [lang="en"]{display:block;font-size:15px;line-height:18px}
 .result-actions{display:grid;grid-template-columns:1.25fr 1fr;gap:9px;font-size:19px}
 .help img{margin:auto}.small{font:16px/1.5 Galmuri7}.panel h1{font-size:35px}.panel h2{font-size:24px}.help{gap:14px}.help .small{padding:9px 0}
 .receipt{max-height:790px;padding:22px 18px 18px;gap:13px;display:flex;flex-direction:column;overflow:hidden}
