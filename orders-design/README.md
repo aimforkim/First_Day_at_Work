@@ -14,7 +14,7 @@ Keep this folder inside the game folder, because it uses the fonts in `../fonts/
 - 취소 (Cancel) clears only the food being entered. Foods already on the list stay.
 - 중급 and 고급: after every food is in, pick 매장 or 포장. Then the customer says 카드 or 현금.
 - After a mistake, the customer corrects only the part that was wrong. The clock keeps running.
-- A shift lasts 90 seconds. Serve 5 customers to clear the level and unlock the next one.
+- A shift lasts 60 seconds on 초급 and 90 seconds on 중급 and 고급. Serve 5 customers to clear the level and unlock the next one.
 - The player keeps 20% of each paid order. An unfinished order earns nothing.
 - The first person lines up after 12 seconds on the same order, then one more every 10 seconds, up to 5. The wait starts again with each customer. A longer line looks angrier but does not cost pay.
 - A hint such as "Tap the food" disappears after the player has done that step once.

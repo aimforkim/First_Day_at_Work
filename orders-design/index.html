@@ -12,13 +12,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#181321}
 #screen{position:absolute;left:50%;top:50%;width:390px;height:844px}
 button{-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
+.counter-customer{transform-origin:center bottom}
+@media (prefers-reduced-motion: no-preference){
+  .counter-customer{transform:translate(var(--approach-x,0px),var(--approach-y,0px)) scale(var(--approach-scale,1))}
+}
 </style>
 </head>
 <body>
 <main id="screen"></main>
 <template id="view">
 <div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #17111d; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; user-select: none; -webkit-user-select: none">
-<sc-if value="{{ inShift }}" hint-placeholder-val="{{ false }}"><img src="art/hall3.png" alt="" style="position: absolute; left: 0; top: 72px; width: 390px; height: 144px; image-rendering: pixelated"><sc-for list="{{ heads }}" as="c" hint-placeholder-count="1"><div style="position: absolute; overflow: hidden; pointer-events: none; {{ c.box }}"><img src="{{ c.src }}" alt="" style="position: absolute; max-width: none; image-rendering: pixelated; {{ c.cut }}"></div></sc-for><div style="position: absolute; overflow: hidden; pointer-events: none; {{ face.box }}"><img src="{{ face.src }}" alt="" style="position: absolute; max-width: none; image-rendering: pixelated; {{ face.cut }}"></div><div style="position: absolute; left: 0; top: 0; width: 390px; height: 72px; box-sizing: border-box; padding: 8px 14px 0; background: #140f1e; color: #c3c8d8; display: grid; grid-template-columns: 134px 1fr 106px">
+<sc-if value="{{ inShift }}" hint-placeholder-val="{{ false }}"><img src="art/hall3.png" alt="" style="position: absolute; left: 0; top: 72px; width: 390px; height: 144px; image-rendering: pixelated"><sc-for list="{{ heads }}" as="c" hint-placeholder-count="1"><div style="position: absolute; overflow: hidden; pointer-events: none; {{ c.box }}"><img src="{{ c.src }}" alt="" style="position: absolute; max-width: none; image-rendering: pixelated; {{ c.cut }}"></div></sc-for><div class="counter-customer" style="position: absolute; overflow: hidden; pointer-events: none; {{ face.box }}; {{ approachStyle }}"><img src="{{ face.src }}" alt="" style="position: absolute; max-width: none; image-rendering: pixelated; {{ face.cut }}"></div><div style="position: absolute; left: 0; top: 0; width: 390px; height: 72px; box-sizing: border-box; padding: 8px 14px 0; background: #140f1e; color: #c3c8d8; display: grid; grid-template-columns: 134px 1fr 106px">
 <div style="display: flex; gap: 10px"><button aria-label="Pause shift" onClick="{{ pause }}" style="position: relative; flex: none; width: 45px; height: 45px; margin-top: 3px; padding: 0; border: 0; border-radius: 0; cursor: pointer; background: #ffcb51; box-shadow: inset 3px 3px #ffe798, inset -3px -4px #c17a29"><span style="position: absolute; left: 13px; top: 11px; width: 6px; height: 21px; background: #222847"></span><span style="position: absolute; left: 25px; top: 11px; width: 6px; height: 21px; background: #222847"></span></button><div style="white-space: nowrap">TIME LEFT<div style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px; {{ timeLook }}">{{ time }}</div></div></div>
 <div style="text-align: center">SERVED<div style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 25px; color: #eee5bf">{{ count }}</div><div aria-hidden="true" style="display: flex; gap: 3px; width: 90px; margin: 2px auto 0"><sc-for list="{{ pips }}" as="s" hint-placeholder-count="3"><span style="flex: 1; height: 9px; {{ s.look }}"></span></sc-for></div></div>
 <div style="text-align: right">PAY<div style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 30px; color: #efb849">{{ pay }}</div></div>
@@ -58,7 +62,7 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 <sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(24,18,33,0.6)"></div>
 <div style="position: absolute; left: 24px; top: 228px; width: 342px; box-sizing: border-box; padding: 21px 18px 18px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; text-align: center; font-family: GalmuriB, monospace; font-weight: 400; font-size: 32px; line-height: 38px">주문 받기 {{ level }}</h2>
-<div style="border-top: 3px dashed #8f825d; border-bottom: 3px dashed #8f825d; padding: 12px 0; text-align: center; line-height: 24px"><span style="font-family: GalmuriB, monospace; font-size: 20px; line-height: 28px">주문 금액의 <span style="color: #7b3f12">20%</span>를 받아요</span><br>Serve 5 customers in 90 seconds.<br><span style="color: #7b3f12">{{ about }}</span></div>
+<div style="border-top: 3px dashed #8f825d; border-bottom: 3px dashed #8f825d; padding: 12px 0; text-align: center; line-height: 24px"><span style="font-family: GalmuriB, monospace; font-size: 20px; line-height: 28px">주문 금액의 <span style="color: #7b3f12">20%</span>를 받아요</span><br>Serve 5 customers in {{ seconds }} seconds.<br><span style="color: #7b3f12">{{ about }}</span></div>
 <button onClick="{{ play }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 26px">Play</button>
 <button onClick="{{ openTip }}" style="height: 57px; padding: 0; background: #ffdf80; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #c17a29; font-family: GalmuriB, monospace; font-size: 22px">Tip</button>
 <button onClick="{{ back }}" style="height: 48px; padding: 0; background: none; color: #453c26; border: 0; border-radius: 0; cursor: pointer; font-family: GalmuriB, monospace; font-size: 18px">← 난이도 고르기</button>
@@ -114,10 +118,10 @@ MENU = {
   ramyeon: { ko: '라면', price: 4500, unit: '그릇', of: ['bowl', 'ramyeon'], say: ['', '한 그릇', '두 그릇', '세 그릇', '네 그릇'], tint: '#ffce63', size: 'width: 78px; height: 57px' } };
 // Each level adds one thing.
 LEVELS = [
-  { ko: '초급', en: 'Easy', tint: '#84d5a0', foods: 1, place: false, about: 'One food, then payment.' },
-  { ko: '중급', en: 'Intermediate', tint: '#8ec8fa', foods: 1, place: true, about: 'New: eat here or take out.' },
-  { ko: '고급', en: 'Advanced', tint: '#ffce63', foods: 2, place: true, about: 'New: up to two foods.' } ];
-SECONDS = 90; GOAL = 5; // shift length, customers to clear
+  { ko: '초급', en: 'Easy', seconds: 60, tint: '#84d5a0', foods: 1, place: false, about: 'One food, then payment.' },
+  { ko: '중급', en: 'Intermediate', seconds: 90, tint: '#8ec8fa', foods: 1, place: true, about: 'New: eat here or take out.' },
+  { ko: '고급', en: 'Advanced', seconds: 90, tint: '#ffce63', foods: 2, place: true, about: 'New: up to two foods.' } ];
+GOAL = 5; // customers to clear
 FIRST = 12; EVERY = 10; BY = 4; MAX = 5; // seconds before a line starts, then between arrivals; longest line
 CELL = [[62, 68], [36, 46], [28, 35], [22, 29], [14, 23], [12, 19]];
 SHARE = 0.2; // the player keeps 20% of each order
@@ -137,13 +141,13 @@ scene(name, lv) {
   if (name === 'title' || name === 'help' || name === 'ready' || name === 'tip') g.mode = name;
   if (name === 'title-open') { g.mode = 'title'; this.save.best = [8, 6, 0]; this.save.clear = [true, true, false]; }
   if (lv) knows('food', 'number', 'enter', 'pay');
-  if (name === 'entry') { g.left = 86; knows('food', 'number'); g.entry = { id: o.items[0][0], n: o.items[0][1] }; }
-  if (name === 'wrong') { g.left = 80; g.entry = { id: o.items[0][0], n: o.items[0][1] + 1 }; g.bad = true; g.talk = { a: '아니요, ' + this.MENU[o.items[0][0]].ko + ' ' + this.MENU[o.items[0][0]].say[o.items[0][1]] + '이요!', till: 2.6 }; }
-  if (name === 'more') { g.left = 80; g.done = [o.items[0]]; g.talk = { a: '더 있어요!', till: 2.6 }; }
-  if (name === 'place') { g.left = 80; g.done = [...o.items]; }
-  if (name === 'pay') { g.left = 77; g.done = [...o.items]; g.placed = true; if (!lv) knows('food', 'number', 'enter'); }
-  if (name === 'busy') { g.left = 41; g.served = 3; g.earned = 9400; g.wait = this.FIRST + this.EVERY * 3 + 1; g.line = [2, 4, 1, 5]; g.done = [o.items[0]]; g.entry = { id: 'ramyeon', n: null }; }
-  if (name === 'pause') { g.left = 52; g.served = 2; g.earned = 3400; g.mode = 'pause'; knows('food', 'number', 'enter', 'pay'); }
+  if (name === 'entry') { g.left -= 4; knows('food', 'number'); g.entry = { id: o.items[0][0], n: o.items[0][1] }; }
+  if (name === 'wrong') { g.left -= 10; g.entry = { id: o.items[0][0], n: o.items[0][1] + 1 }; g.bad = true; g.talk = { a: '아니요, ' + this.MENU[o.items[0][0]].ko + ' ' + this.MENU[o.items[0][0]].say[o.items[0][1]] + '이요!', till: 2.6 }; }
+  if (name === 'more') { g.left -= 10; g.done = [o.items[0]]; g.talk = { a: '더 있어요!', till: 2.6 }; }
+  if (name === 'place') { g.left -= 10; g.done = [...o.items]; }
+  if (name === 'pay') { g.left -= 13; g.done = [...o.items]; g.placed = true; if (!lv) knows('food', 'number', 'enter'); }
+  if (name === 'busy') { g.left -= 49; g.served = 3; g.earned = 9400; g.wait = this.FIRST + this.EVERY * 3 + 1; g.line = [2, 4, 1, 5]; g.done = [o.items[0]]; g.entry = { id: 'ramyeon', n: null }; }
+  if (name === 'pause') { g.left -= 38; g.served = 2; g.earned = 3400; g.mode = 'pause'; knows('food', 'number', 'enter', 'pay'); }
   if (name === 'clear' || name === 'fail') {
     g.mode = 'done'; g.left = 0; g.served = name === 'fail' ? 3 : [8, 7, 6][lv]; g.earned = name === 'fail' ? 6900 : [15800, 14100, 22600][lv];
     if (name === 'fail') { g.wrong = 2; g.missed = new Map([['gimbap4', ['gimbap', 4]], ['tteok3', ['tteok', 3]]]); }
@@ -166,7 +170,7 @@ sfx(name) {} // 'tap', 'enter', 'wrong', 'paid'
 learn(h) { if (!this.save.hints.includes(h)) this.save.hints.push(h); }
 componentWillUnmount() { cancelAnimationFrame(this.raf); this.hush(); }
 draw() { this.setState({ tick: this.state.tick + 1 }); }
-fresh(lv) { const g = { mode: 'play', lv, left: this.SECONDS, t: 0, wait: 0, served: 0, earned: 0, wrong: 0, missed: new Map(), heard: new Set(), line: [], who: 3, next: 4, done: [], entry: { id: null, n: null }, bad: false, placed: false, talk: null, pop: null }; g.order = this.newOrder(lv); return g; }
+fresh(lv) { const g = { mode: 'play', lv, left: this.LEVELS[lv].seconds, t: 0, wait: 0, served: 0, earned: 0, wrong: 0, missed: new Map(), heard: new Set(), line: [], who: 3, next: 4, done: [], entry: { id: null, n: null }, bad: false, placed: false, talk: null, pop: null }; g.order = this.newOrder(lv); return g; }
 newOrder(lv, g) {
   // Random, with two rules: never the same food and amounts twice in a row, and every food within the first BY customers.
   const L = this.LEVELS[lv], heard = g ? g.heard : new Set(), last = g ? this.orderKey(g.order.items) : '';
@@ -233,6 +237,7 @@ pay(card) {
   this.learn('pay'); g.served++; g.earned += mine; this.save.best[g.lv] = Math.max(this.save.best[g.lv], g.served);
   const first = g.served === this.GOAL; if (first) this.save.clear[g.lv] = true; this.note('+₩' + mine.toLocaleString('en-US') + (first ? '  Level clear!' : ''), true);
   g.who = g.line.length ? g.line.shift() : this.someone();
+  g.approachStart = g.t;
   g.order = this.newOrder(g.lv, g); g.done = []; g.placed = false; g.wait = 0; g.talk = null; this.cancel();
   this.sfx('paid'); this.speak(this.lines().join(' ')); this.keep(); this.tell('pay', { pay: mine, earned: g.earned, progress: this.save });
 }
@@ -248,6 +253,10 @@ renderVals() {
   const act = f => { const run = () => { if (this.g.mode !== 'play') return; f(); this.wake(); this.draw(); }; return { down: e => { if (!e.button) run(); }, key: e => { if (e.detail === 0) run(); } }; };
   // Everyone shares one mood, set by how long the line is.
   const mood = Math.min(5, g.line.length);
+  const progress = g.approachStart == null ? 1 : Math.min(1, (g.t - g.approachStart) / 0.75);
+  const stride = progress * progress * (3 - 2 * progress);
+  const lift = 3 * Math.sin(Math.PI * progress) ** 2;
+  const approachStyle = progress < 1 ? `--approach-x: ${12 * (1 - stride)}px; --approach-y: ${-lift}px; --approach-scale: ${0.9 + 0.1 * stride}` : '';
   const sprite = (slot, who, m, x, y, h) => { const [w, ch] = this.CELL[slot]; return { src: I['people' + slot], box: `left: ${x}px; top: ${y}px; width: ${w * 3}px; height: ${h ?? ch * 3}px`, cut: `left: ${-m * w * 3}px; top: ${-who * ch * 3}px; width: ${w * 18}px; height: ${ch * 18}px` }; };
   const spots = [[1, 183, 162], [2, 249, 174], [3, 288, 180], [4, 321, 192], [5, 345, 198]];
   const s = Math.ceil(g.left), V = this.LEVELS[g.lv], [says, then = ''] = this.lines();
@@ -263,7 +272,7 @@ renderVals() {
     inShift: g.mode !== 'title' && g.mode !== 'help', title: g.mode === 'title' || g.mode === 'help', help: g.mode === 'help', ready: g.mode === 'ready', tip: g.mode === 'tip', paused: g.mode === 'pause', done: g.mode === 'done',
     hint, hasPlace: V.place, midLook: 'height: ' + (V.place ? 303 : 369) + 'px', enterLook: e.id && e.n && !g.bad ? 'background: #ffce63; color: #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -4px #c17a29' : 'background: #30395e; color: #ffffff; box-shadow: inset 3px 3px #6475a3, inset -3px -4px #1d213b',
     pause: () => { if (g.mode === 'play') { this.hush(); this.go('pause'); } }, resume: () => { g.mode = 'play'; this.unlock(); this.speak(this.lines().join(' ')); this.wake(); this.draw(); }, quit: () => this.finish(),
-    level: V.ko, about: V.about, play: () => this.begin(g.lv), openTip: () => { g.from = g.mode; this.go('tip'); }, closeTip: () => this.go(g.from ?? 'ready'), howTo: () => this.go('help'), closeHelp: () => this.go('title'),
+    level: V.ko, seconds: V.seconds, about: V.about, play: () => this.begin(g.lv), openTip: () => { g.from = g.mode; this.go('tip'); }, closeTip: () => this.go(g.from ?? 'ready'), howTo: () => this.go('help'), closeHelp: () => this.go('title'),
     back: () => { this.g = this.fresh(g.lv); this.go('title'); },
     tipAt: 'top: ' + [84, 48, 12][g.lv] + 'px', heads3: ids.map(id => ({ ko: M[id].ko })),
     counts: [1, 2, 3, 4].flatMap(n => [{ t: n, look: 'color: #a8321f' }, ...ids.map(id => ({ t: M[id].say[n], look: '' }))]),
@@ -273,6 +282,7 @@ renderVals() {
     nextText: more ? this.LEVELS[g.lv + 1].ko + ' 시작' : '다시 하기', next: () => { if (!more) return this.begin(g.lv); this.g = this.fresh(g.lv + 1); this.go('ready'); },
     levels: this.LEVELS.map((x, i) => { const open = i === 0 || this.save.clear[i - 1], best = this.save.best[i]; return { ko: x.ko, en: x.en, tint: x.tint, n: i + 1, open, shut: !open, clear: this.save.clear[i], fresh: !this.save.clear[i], best: best ? best + ' served' : '—', look: 'background: ' + (open ? '#eee5bf' : '#b9b3a6'), note: i ? 'Clear ' + this.LEVELS[i - 1].ko : '', name: x.ko + ' ' + x.en + (open ? '' : ', locked'), pick: () => { if (!open) return; this.g = this.fresh(i); this.go('ready'); } }; }),
     line1: g.mode === 'ready' || (g.mode === 'tip' && g.from !== 'pause') ? '안녕하세요!' : g.talk ? g.talk.a : g.placed ? '' : says, line2: g.talk || g.mode === 'ready' || (g.mode === 'tip' && g.from !== 'pause') ? '' : g.placed ? says : then, bubbleLook: g.talk ? 'background: #ffd0c0' : '',
+    approachStyle,
     heads: g.line.map((who, i) => sprite(3, who, mood, 126 + i * 51, 162, 54)), face: sprite(0, g.who, mood, -30, 72, 144), hero: sprite(0, 0, ok ? 0 : 2, 12, top - 192, 195),
     menus: ids.map(id => ({ ...act(() => this.food(id)), ko: M[id].ko, src: I[id], size: M[id].size, price: won(M[id].price), look: tint(M[id].tint) + (e.id === id ? '; outline: 3px solid #fff4d5' : '') })),
     nums: [1, 2, 3, 4].map(n => ({ ...act(() => this.number(n)), n, look: e.n === n ? 'background: #ffce63; box-shadow: inset 3px 3px #fff4d5, inset -3px -4px #c17a29' : 'background: #eee5bf; box-shadow: inset 3px 3px #fff4d5, inset -3px -4px #b6aa81' })),
@@ -281,7 +291,7 @@ renderVals() {
     empty: !g.done.length, total: won(this.total()),
     cancel: act(() => this.cancel()), enter: act(() => this.enter()), stay: { ...act(() => this.where(false)), look: g.placed && !o.out ? on : off }, togo: { ...act(() => this.where(true)), look: g.placed && o.out ? on : off }, payLook: g.placed ? '' : 'opacity: 0.45',
     cash: act(() => this.pay(false)), card: act(() => this.pay(true)),
-    pop: g.pop ? g.pop.text : '', popAt: 'top: 228px', popLook: 'color: ' + (g.pop?.good ? '#84d5a0' : '#ff9b7d'),
+    pop: g.pop ? g.pop.text : '', popAt: g.pop?.good ? 'top: 168px; left: auto; right: 6px; width: max-content; min-width: 261px; max-width: 378px' : 'top: 228px', popLook: 'color: ' + (g.pop?.good ? '#84d5a0' : '#ff9b7d'),
   };
 }
 }
