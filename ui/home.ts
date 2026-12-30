@@ -72,9 +72,10 @@ export function home(root: HTMLElement, profile: Save, work: () => void) {
   }
 }
 
-export function workplaces(root: HTMLElement, profile: Save, back:()=>void, dishes:()=>void, store:()=>void, storeOpen:boolean, restaurantOpen=false) {
+export function workplaces(root: HTMLElement, profile: Save, back:()=>void, play:(job: 'dish' | 'kitchen')=>void, store:()=>void, storeOpen:boolean, restaurantOpen=false) {
   const shops=[['식당','Restaurant'],['편의점','Convenience store'],['???','Secret job'],['???','Secret job']]
-  const jobs=[['설거지','Dishwashing'],['재료 손질','Ingredient prep'],['분식 주문 받기','Taking snack orders']]
+  const kitchenOpen = profile.dishes.clear[2]
+  const jobs=[['설거지','Dishwashing'],['주방','Kitchen'],['분식 주문 받기','Taking snack orders']]
   root.innerHTML=`<section class="workplaces">
     <header><div class="hub-bar"><button class="key primary home-link">Home</button>
       <h1>Workplaces</h1><strong>${money(profile.wallet.balance)}</strong></div></header>
@@ -102,15 +103,17 @@ export function workplaces(root: HTMLElement, profile: Save, back:()=>void, dish
       return
     }
     list.innerHTML=`<h2><span lang="ko">식당</span> Restaurant</h2>
-      ${jobs.map(([ko,en],i)=>`<button class="job key" ${i?'disabled':''}>
+      ${jobs.map(([ko,en],i)=>`<button class="job key" ${i===2 || (i===1 && !kitchenOpen) ? 'disabled' : ''}>
         <span class="badge">LV<strong>${i+1}</strong></span>
         <span><strong lang="ko">${ko}</strong>${en}</span>
-        <b>${i?'Coming soon':'Play'}</b>
+        <b>${i===2 ? 'Coming soon' : i===1 && !kitchenOpen ? 'Clear 설거지 고급' : 'Play'}</b>
       </button>`).join('')}
       <div class="job bonus"><img src="${ghost}" alt="" width="42">
         <span><strong>Bonus: ???</strong>Clear all 3 jobs</span>
         <b><img src="${lock}" width="20" alt="Locked">2x pay</b></div>`
-    list.querySelector('button')!.onclick=dishes
+    const [dish, kitchen] = list.querySelectorAll<HTMLButtonElement>('button')
+    dish.onclick = () => play('dish')
+    if (kitchenOpen) kitchen.onclick = () => play('kitchen')
   }
   cards[0].onclick=()=>showJobs(cards[0].getAttribute('aria-expanded')!=='true')
   if(storeOpen) cards[1].onclick=store

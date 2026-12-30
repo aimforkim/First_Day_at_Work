@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Day: 주방 Kitchen</title>
+<meta name="claude:search" content="A retro pixel-art phone game level set in a Korean restaurant kitchen. The player follows a head chef's spoken Korean orders to wash, chop and add ingredients for tteokbokki in a 60- or 90-second shift. Three difficulties, a tip screen with vocabulary, and pay per finished dish. A Korean listening and cooking game.">
+<style>
+@font-face{font-family:GalmuriB;src:url('../fonts/Galmuri11-Bold.woff2') format('woff2')}
+@font-face{font-family:GalmuriS;src:url('../fonts/Galmuri7.woff2') format('woff2')}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;height:100%;overflow:hidden;background:#181321}
+#screen{position:absolute;left:50%;top:50%;width:390px;height:844px}
+button{-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
+</style>
+</head>
+<body>
+<main id="screen"></main>
+<template id="view">
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #17111d; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; user-select: none; -webkit-user-select: none">
+<sc-if value="{{ kitchen }}" hint-placeholder-val="{{ false }}">
+<img src="{{ bg }}" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 846px; image-rendering: pixelated">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 72px; box-sizing: border-box; padding: 8px 14px 0; background: #140f1e; color: #c3c8d8; display: grid; grid-template-columns: 136px 1fr 100px">
+<div style="display: flex; gap: 10px"><button aria-label="Pause shift" onClick="{{ pause }}" style="position: relative; flex: none; width: 45px; height: 45px; margin-top: 3px; padding: 0; border: 0; border-radius: 0; cursor: pointer; background: #ffcb51; box-shadow: inset 3px 3px #ffe798, inset -3px -4px #c17a29"><span style="position: absolute; left: 13px; top: 11px; width: 6px; height: 21px; background: #222847"></span><span style="position: absolute; left: 25px; top: 11px; width: 6px; height: 21px; background: #222847"></span></button><div style="white-space: nowrap">TIME LEFT<div style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px; {{ timeLook }}">{{ time }}</div></div></div>
+<div style="text-align: center">DISHES<div style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 25px; color: #eee5bf">{{ count }}</div><div aria-hidden="true" style="display: flex; gap: 3px; width: 90px; margin: 2px auto 0"><sc-for list="{{ pips }}" as="s" hint-placeholder-count="3"><span style="flex: 1; height: 9px; {{ s.look }}"></span></sc-for></div></div>
+<div style="text-align: right">PAY<div style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px; color: #efb849">{{ pay }}</div></div>
+</div>
+<sc-for list="{{ bowls }}" as="b" hint-placeholder-count="0"><img src="{{ bowl }}" alt="" style="position: absolute; width: 42px; height: 33px; image-rendering: pixelated; {{ b.at }}"></sc-for>
+<button aria-label="냄비 Pot" onPointerDown="{{ add.down }}" onClick="{{ add.key }}" style="position: absolute; left: 96px; top: 162px; width: 198px; height: 162px; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; touch-action: manipulation; {{ add.look }}"><img src="{{ potSrc }}" alt="" style="position: absolute; left: 0; top: 0; width: 198px; height: 162px; image-rendering: pixelated"><sc-for list="{{ inPot }}" as="p" hint-placeholder-count="0"><img src="{{ p.src }}" alt="" style="position: absolute; left: 0; top: 0; width: 198px; height: 162px; image-rendering: pixelated"></sc-for></button>
+<button aria-label="싱크대 Sink" onPointerDown="{{ wash.down }}" onClick="{{ wash.key }}" style="position: absolute; left: 9px; top: 333px; width: 183px; height: 150px; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; touch-action: manipulation; {{ wash.look }}"><img src="{{ sinkSrc }}" alt="" style="position: absolute; left: 0; top: 0; width: 183px; height: 150px; image-rendering: pixelated"><sc-for list="{{ washing }}" as="w" hint-placeholder-count="0"><img src="{{ w.src }}" alt="" style="position: absolute; top: 57px; width: 84px; height: 69px; image-rendering: pixelated; {{ w.at }}"></sc-for><sc-if value="{{ running }}" hint-placeholder-val="{{ false }}"><img src="{{ waterSrc }}" alt="" style="position: absolute; left: 0; top: 0; width: 183px; height: 150px; image-rendering: pixelated"></sc-if></button>
+<button aria-label="도마와 칼 Cutting board and knife" onPointerDown="{{ chop.down }}" onClick="{{ chop.key }}" style="position: absolute; left: 198px; top: 333px; width: 183px; height: 150px; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; touch-action: manipulation; {{ chop.look }}"><img src="{{ boardSrc }}" alt="" style="position: absolute; left: 0; top: 0; width: 183px; height: 150px; image-rendering: pixelated"><sc-for list="{{ chopping }}" as="c" hint-placeholder-count="0"><img src="{{ c.src }}" alt="" style="position: absolute; top: 51px; width: 84px; height: 69px; image-rendering: pixelated; {{ c.at }}"></sc-for><img src="{{ knife }}" alt="" style="position: absolute; width: 48px; height: 96px; image-rendering: pixelated; {{ knifeAt }}"></button>
+<sc-for list="{{ arrows }}" as="a" hint-placeholder-count="0"><span aria-hidden="true" style="position: absolute; width: 0; height: 0; margin-left: -15px; border: 15px solid transparent; border-top: 18px solid #17111d; pointer-events: none; {{ a.at }}"><span style="position: absolute; left: -9px; top: -15px; border: 9px solid transparent; border-top: 11px solid #ffdf80"></span></span></sc-for>
+<div style="position: absolute; left: 0; top: 72px; width: 120px; height: 105px; overflow: hidden; pointer-events: none"><img src="{{ chef }}" alt="주방장님" style="position: absolute; left: 0; top: -24px; width: 120px; height: 168px; image-rendering: pixelated"></div>
+<div aria-live="polite" lang="ko" style="position: absolute; left: 129px; top: 78px; width: 255px; height: 48px; box-sizing: border-box; padding: 0 12px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 22px; line-height: 42px; white-space: nowrap; pointer-events: none">{{ line }}<span aria-hidden="true" style="position: absolute; left: -15px; top: 18px; width: 12px; height: 9px; background: #17111d"></span></div>
+<sc-if value="{{ steps }}" hint-placeholder-val="{{ false }}"><div aria-label="Progress on this order" style="position: absolute; right: 6px; top: 132px; padding: 0 7px; border: 3px solid #17111d; font-size: 16px; line-height: 20px; pointer-events: none; {{ stepsLook }}">{{ steps }}</div></sc-if>
+<sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 129px; top: 132px; padding: 2px 8px; background: #17111d; color: #ffdf80; line-height: 22px; white-space: nowrap; pointer-events: none">{{ hint }}</div></sc-if>
+<div style="position: absolute; left: 6px; top: 504px; width: 378px; height: 222px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 6px">
+<sc-for list="{{ foods }}" as="f" hint-placeholder-count="4"><button aria-label="{{ f.name }}" onPointerDown="{{ f.down }}" onClick="{{ f.key }}" style="position: relative; height: 108px; box-sizing: border-box; padding: 0; border: 3px solid #17111d; border-radius: 0; cursor: pointer; touch-action: manipulation; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; white-space: nowrap; {{ f.look }}"><img src="{{ f.src }}" alt="" style="display: block; margin: 0 auto 2px; width: 84px; height: 69px; image-rendering: pixelated; {{ f.fade }}">{{ f.name }}<sc-if value="{{ f.wet }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; right: 6px; top: 6px; width: 9px; height: 12px; background: #5b9bdb; border: 3px solid #17111d"></span></sc-if><sc-if value="{{ f.gone }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: 50%; top: 24px; width: 12px; height: 24px; margin-left: -9px; border: solid #84d5a0; border-width: 0 6px 6px 0; transform: rotate(45deg)"></span></sc-if></button></sc-for>
+</div>
+<div style="position: absolute; left: 15px; top: 762px; width: 360px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+<button onClick="{{ repeat }}" style="height: 63px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px; line-height: 22px">Repeat<br><span style="font-family: GalmuriS, monospace; font-size: 16px; line-height: 18px; color: #554f40">1.0x</span></button>
+<button onClick="{{ slow }}" style="height: 63px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px; line-height: 22px">Slow<br><span style="font-family: GalmuriS, monospace; font-size: 16px; line-height: 18px; color: #554f40">0.75x</span></button>
+</div>
+<sc-for list="{{ fly }}" as="f" hint-placeholder-count="0"><img src="{{ f.src }}" alt="" style="position: absolute; width: 84px; height: 69px; image-rendering: pixelated; pointer-events: none; {{ f.at }}"></sc-for>
+<sc-for list="{{ pops }}" as="p" hint-placeholder-count="0"><div role="status" style="position: absolute; width: 330px; text-align: center; pointer-events: none; {{ p.at }}"><span style="display: inline-block; background: #17111d; font-family: GalmuriB, monospace; font-size: 20px; line-height: 24px; padding: 3px 9px; {{ p.tone }}">{{ p.text }}</span></div></sc-for>
+</sc-if>
+
+<sc-if value="{{ title }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; overflow: hidden; background: #181321">
+<img src="{{ titleSrc }}" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 426px; image-rendering: pixelated">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 69px; background: repeating-linear-gradient(90deg, #cf3f33 0 39px, #fff4d5 39px 78px); border-bottom: 6px solid #17111d; box-sizing: border-box"></div>
+<h1 style="position: absolute; left: 18px; top: 33px; width: 354px; height: 123px; box-sizing: border-box; margin: 0; padding: 14px 4px 0; text-align: center; font-weight: 400; color: #fff2cf; background: #a8321f; border: 6px solid #17111d; box-shadow: inset 0 0 0 3px #ff9b7d, inset 0 0 0 9px #a8321f, inset 0 0 0 12px #ffce63, 6px 6px rgba(28,21,37,0.72); font-family: GalmuriB, monospace; font-size: 48px; line-height: 54px; text-shadow: 3px 3px #5c170d">주방<span style="display: block; font-family: GalmuriS, monospace; font-size: 18px; line-height: 24px; letter-spacing: 5px; color: #ffdf80">KITCHEN</span></h1>
+<img src="{{ calm }}" alt="주방장님" style="position: absolute; left: 6px; top: 180px; width: 120px; height: 168px; image-rendering: pixelated">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 345px; width: 390px; height: 81px; box-sizing: border-box; background: #8f97b3; border-top: 3px solid #17111d; box-shadow: inset 0 6px #d5dcf5"></div>
+<sc-for list="{{ stew }}" as="p" hint-placeholder-count="5"><img src="{{ p.src }}" alt="" style="position: absolute; left: 117px; top: 216px; width: 198px; height: 162px; image-rendering: pixelated"></sc-for>
+<img src="{{ bigBowl }}" alt="떡볶이" style="position: absolute; left: 318px; top: 321px; width: 66px; height: 51px; image-rendering: pixelated">
+<div style="position: absolute; left: 0; top: 393px; width: 390px; height: 451px; box-sizing: border-box; padding: 18px 18px 0; background: #181321; border-top: 6px solid #100d18; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; text-align: center; color: #eee5bf; font-family: GalmuriB, monospace; font-weight: 400; font-size: 26px; line-height: 36px">Select your level</h2>
+<sc-for list="{{ levels }}" as="v" hint-placeholder-count="3"><button onClick="{{ v.pick }}" aria-label="{{ v.name }}" style="height: 90px; flex: none; box-sizing: border-box; padding: 0 12px; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -4px #b6aa81, 0 4px #0e0c15; color: #17111d; display: grid; grid-template-columns: 48px minmax(0, 1fr) 96px; gap: 10px; align-items: center; text-align: left; {{ v.look }}">
+<span style="border: 3px solid #17111d; background: {{ v.tint }}; text-align: center; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; padding: 3px 0">LV<br><span style="font-family: GalmuriB, monospace; font-size: 26px; line-height: 30px">{{ v.n }}</span></span>
+<span><span style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px">{{ v.ko }}</span><br><span style="font-family: GalmuriS, monospace; font-size: 16px; line-height: 22px; color: #453c26">{{ v.en }}</span></span>
+<span style="text-align: center; font-family: GalmuriS, monospace; font-size: 16px; line-height: 22px; color: #453c26"><sc-if value="{{ v.shut }}" hint-placeholder-val="{{ false }}"><img src="{{ lock }}" alt="" style="display: block; margin: 0 auto 3px; width: 42px; height: 48px; image-rendering: pixelated"><span style="white-space: nowrap">{{ v.note }}</span></sc-if><sc-if value="{{ v.open }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ v.clear }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-bottom: 4px; background: #84d5a0; border: 3px solid #17111d; color: #17111d; font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">Clear</span></sc-if><sc-if value="{{ v.fresh }}" hint-placeholder-val="{{ true }}"><span style="display: block">Best</span></sc-if><span style="font-family: GalmuriB, monospace; font-size: 18px; color: #17111d">{{ v.best }}</span></sc-if></span>
+</button></sc-for>
+<button onClick="{{ howTo }}" style="height: 54px; flex: none; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 21px">How to play</button>
+</div>
+<sc-if value="{{ canUnlock }}" hint-placeholder-val="{{ false }}"><button onClick="{{ unlock }}" style="position: absolute; right: 9px; top: 165px; height: 36px; padding: 0 9px; background: #17111d; border: 0; border-radius: 0; cursor: pointer; color: #eee5bf; font-family: GalmuriS, monospace; font-size: 16px">{{ unlockText }}</button></sc-if>
+</div></sc-if>
+
+<sc-if value="{{ help }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(24,18,33,0.72)"></div>
+<div style="position: absolute; left: 24px; top: 105px; width: 342px; box-sizing: border-box; padding: 24px 18px 18px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; text-align: center; font-family: GalmuriB, monospace; font-weight: 400; font-size: 35px; line-height: 42px">How to play</h2>
+<div style="text-align: center; line-height: 24px">You work in a 떡볶이 kitchen.<br>Cook what the chef tells you.</div>
+<div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center"><span style="position: relative; display: block; height: 96px; overflow: hidden; border: 3px solid #17111d; background: #7fb5a8"><img src="{{ talk }}" alt="주방장님" style="position: absolute; left: -15px; top: -36px; width: 120px; height: 168px; image-rendering: pixelated"></span><span style="font-family: GalmuriB, monospace; font-size: 19px; line-height: 26px; word-break: keep-all">Listen to the chef’s order in Korean.</span></div>
+<div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center"><span style="position: relative; display: block; height: 117px"><img src="{{ tteok }}" alt="떡" style="position: absolute; left: 20px; top: 0; width: 56px; height: 46px; image-rendering: pixelated"><img src="{{ boardSrc }}" alt="도마" style="position: absolute; left: 9px; top: 52px; width: 78px; height: 64px; image-rendering: pixelated"><span aria-hidden="true" style="position: absolute; left: 38px; top: 47px; border: 10px solid transparent; border-top: 13px solid #a8321f"></span></span><span style="font-family: GalmuriB, monospace; font-size: 19px; line-height: 26px; word-break: keep-all">Tap the ingredient, then tap where it goes.</span></div>
+<div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center"><img src="{{ bigBowl }}" alt="떡볶이" style="display: block; margin: 0 auto; width: 88px; height: 68px; image-rendering: pixelated"><span style="font-family: GalmuriB, monospace; font-size: 19px; line-height: 26px; word-break: keep-all">Each finished 떡볶이 is paid <span style="color: #7b3f12">right away</span>.</span></div>
+<div style="border-top: 3px dashed #8f825d; padding-top: 14px; text-align: center; line-height: 24px">Complete 3 dishes to clear.<br>Easy: 60 seconds · Other levels: 90.</div>
+<button onClick="{{ closeHelp }}" style="height: 63px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">Got it</button>
+</div></sc-if>
+
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(24,18,33,0.6)"></div>
+<div style="position: absolute; left: 24px; top: 228px; width: 342px; box-sizing: border-box; padding: 21px 18px 18px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; text-align: center; font-family: GalmuriB, monospace; font-weight: 400; font-size: 32px; line-height: 38px">주방 {{ level }}</h2>
+<div style="border-top: 3px dashed #8f825d; border-bottom: 3px dashed #8f825d; padding: 12px 0; text-align: center; line-height: 24px"><span style="font-family: GalmuriB, monospace; font-size: 20px; line-height: 28px">완성한 떡볶이 1개당 <span style="color: #7b3f12">{{ rate }}</span></span><br>Complete 3 dishes in {{ seconds }} seconds.</div>
+<button onClick="{{ play }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 26px">Play</button>
+<button onClick="{{ openTip }}" style="height: 57px; padding: 0; background: #ffdf80; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #c17a29; font-family: GalmuriB, monospace; font-size: 22px">Tip</button>
+<button onClick="{{ back }}" style="height: 48px; padding: 0; background: none; color: #453c26; border: 0; border-radius: 0; cursor: pointer; font-family: GalmuriB, monospace; font-size: 18px">← 난이도 고르기</button>
+</div></sc-if>
+
+<sc-if value="{{ tip }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(24,18,33,0.72)"></div>
+<div style="position: absolute; left: 18px; width: 354px; box-sizing: border-box; padding: 18px 15px 15px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 12px; text-align: center; {{ tipAt }}">
+<h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 32px; line-height: 38px">Tip</h2>
+<div role="status" style="font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">{{ tipMessage }}</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ verbs }}" as="v" hint-placeholder-count="3"><button type="button" onClick="{{ v.hear }}" style="cursor: pointer; padding: 8px 0; background: #fff4d5; color: #17111d; border: 3px solid #17111d; border-radius: 0; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px"><span style="position: relative; display: block; height: 84px"><img src="{{ v.src }}" alt="" style="position: absolute; bottom: 0; left: 50%; image-rendering: pixelated; {{ v.size }}"><sc-if value="{{ v.blade }}" hint-placeholder-val="{{ false }}"><img src="{{ knife }}" alt="" style="position: absolute; left: 60px; top: 9px; width: 32px; height: 64px; image-rendering: pixelated"></sc-if></span><span style="display: block; font-family: GalmuriB, monospace; font-size: 28px; line-height: 38px">{{ v.ko }}</span>{{ v.base }}<br>{{ v.en }}</button></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px">
+<sc-for list="{{ words }}" as="w" hint-placeholder-count="4"><button type="button" onClick="{{ w.hear }}" style="cursor: pointer; width: 156px; height: 66px; box-sizing: border-box; padding: 0 3px 0 5px; background: #fff4d5; color: #17111d; border: 3px solid #17111d; border-radius: 0; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 6px; align-items: center; text-align: left; font-family: GalmuriS, monospace; font-size: 16px; line-height: 17px"><img src="{{ w.src }}" alt="" style="width: 56px; height: 46px; image-rendering: pixelated"><span><span style="display: block; font-family: GalmuriB, monospace; font-size: 20px; line-height: 24px">{{ w.ko }}</span>{{ w.en }}</span></button></sc-for>
+</div>
+<button onClick="{{ closeTip }}" style="height: 60px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">Got it</button>
+</div></sc-if>
+
+<sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(24,18,33,0.72)"></div>
+<div style="position: absolute; left: 24px; top: 258px; width: 342px; box-sizing: border-box; padding: 24px 18px 18px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 14px; text-align: center">
+<h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 35px; line-height: 42px">Paused</h2>
+<div>Finished dishes are already paid.</div>
+<button onClick="{{ resume }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">Resume</button>
+<button onClick="{{ quit }}" style="height: 54px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px">End shift</button>
+</div></sc-if>
+
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(24,18,33,0.72)"></div>
+<img src="{{ face }}" alt="" style="position: absolute; left: 24px; width: 120px; height: 168px; image-rendering: pixelated; {{ faceAt }}">
+<div style="position: absolute; left: 24px; width: 342px; box-sizing: border-box; padding: 21px 18px 18px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; text-align: center; display: flex; flex-direction: column; gap: 13px; {{ doneAt }}">
+<h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 36px; line-height: 42px">{{ heading }}</h2><div>{{ sub }}</div>
+<div style="border-top: 3px dashed #8f825d; border-bottom: 3px dashed #8f825d; padding: 12px 4px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between"><span>완성한 떡볶이 {{ made }}</span><span>{{ sum }}</span></div>
+<div style="display: flex; justify-content: space-between"><span>실수</span><span>{{ wrong }}</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 28px">오늘 급여</span><span style="font-family: GalmuriB, monospace; font-size: 32px; line-height: 38px; {{ payLook }}">{{ pay }}</span></div></div>
+<sc-if value="{{ hasReview }}" hint-placeholder-val="{{ false }}"><div style="text-align: left"><div style="text-align: center; font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">Orders to review</div>
+<sc-for list="{{ review }}" as="o" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 2px dotted #b6aa81"><span style="line-height: 18px"><span style="display: block; font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">{{ o.ko }}</span>{{ o.en }}</span></div></sc-for></div></sc-if>
+<button onClick="{{ next }}" style="height: 63px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">{{ nextText }}</button>
+<button onClick="{{ back }}" style="height: 51px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px">난이도 고르기</button>
+</div></sc-if>
+</div>
+</template>
+<script src="screen.js"></script>
+<script>
+window.KITCHEN_SOLO = true;
+class Component extends DCLogic {
+TIP_AUDIO = {
+  wash: 'audio/wash.wav', chop: 'audio/chop.wav', add: 'audio/add.wav',
+  tteok: 'audio/tteok.wav', water: 'audio/water.wav', gochujang: 'audio/gochujang.wav',
+  sugar: 'audio/sugar.wav', onion: 'audio/onion.wav', pa: 'audio/pa.wav', eomuk: 'audio/eomuk.wav'
+};
+IMG = {"bg": "art/kitchen.png", "titleSrc": "art/title.png", "lock": "art/lock.png", "bowl": "art/small-bowl.png", "bigBowl": "art/bowl.png", "knife": "art/knife.png", "calm": "art/chef-calm.png", "talk": "art/chef-talk.png", "pleased": "art/chef-pleased.png", "angry": "art/chef-angry.png", "wash": "art/sink.png", "chop": "art/board.png", "add": "art/pot.png", "running": "art/sink-on.png", "tteok": "art/item-tteok.png", "water": "art/item-water.png", "gochujang": "art/item-gochujang.png", "sugar": "art/item-sugar.png", "onion": "art/item-onion.png", "pa": "art/item-pa.png", "eomuk": "art/item-eomuk.png", "cut-tteok": "art/cut-tteok.png", "cut-onion": "art/cut-onion.png", "cut-pa": "art/cut-pa.png", "cut-eomuk": "art/cut-eomuk.png", "in-water": "art/pot-water.png", "in-red": "art/pot-red.png", "in-paste": "art/pot-paste.png", "in-tteok": "art/pot-tteok.png", "in-onion": "art/pot-onion.png", "in-pa": "art/pot-pa.png", "in-eomuk": "art/pot-eomuk.png", "in-sugar": "art/pot-sugar.png"};
+// ---- rules (no drawing or sound) ----
+KIT = (() => {
+  const FOOD = {
+    tteok: { ko: '떡', en: 'rice cakes', tray: 'Rice cakes', them: 'them', and: '이랑' }, water: { ko: '물', en: 'water', tray: 'Water', them: 'it', and: '이랑' },
+    gochujang: { ko: '고추장', en: 'red chili paste', tray: 'Chili paste', them: 'it', and: '이랑' }, sugar: { ko: '설탕', en: 'sugar', tray: 'Sugar', them: 'it', and: '이랑' },
+    onion: { ko: '양파', en: 'onion', tray: 'Onion', them: 'it', and: '랑' }, pa: { ko: '대파', en: 'green onion', tray: 'Green onion', them: 'it', and: '랑' },
+    eomuk: { ko: '어묵', en: 'fish cake', tray: 'Fish cake', them: 'it', and: '이랑' } };
+  const VERB = { wash: { ko: '씻어', base: '씻다', link: '씻고', en: 'wash' }, chop: { ko: '썰어', base: '썰다', link: '썰고', en: 'chop' }, add: { ko: '넣어', base: '넣다', link: '넣고', en: 'put in' } };
+  // Each recipe is a SET of orders. mix() shuffles it for every dish, keeping wash before chop before put in.
+  // + pairs ingredients; > puts two actions in order.
+  const RECIPES = [
+    ['tteok chop, tteok add, water add, gochujang add, sugar add'],
+    ['pa wash, tteok+pa chop, tteok add, water+gochujang add, onion wash, onion chop, onion+pa add, sugar add',
+     'onion wash, onion chop, pa wash, tteok+pa chop, water add, tteok+onion add, gochujang+sugar add, pa add',
+     'tteok chop, pa wash, onion wash, onion+pa chop, water+sugar add, tteok add, gochujang add, onion+pa add'],
+    ['tteok chop>add, water+gochujang add, onion wash>chop, pa wash>chop, onion+pa add, eomuk chop>add, sugar add',
+     'onion+pa wash, onion chop>add, tteok+eomuk chop, water+sugar add, tteok+eomuk add, pa chop>add, gochujang add',
+     'pa wash>chop, tteok+eomuk chop, tteok+pa add, water+gochujang add, onion wash>chop, eomuk+onion add, sugar add',
+     'water+sugar add, tteok+eomuk chop, onion wash>chop, tteok+onion add, pa wash>chop, eomuk+pa add, gochujang add']
+  ];
+  const base = ['tteok', 'water', 'gochujang', 'sugar'];
+  const LEVELS = [{ ko: '초급', en: 'Easy', pay: 2200, seconds: 60, tint: '#84d5a0', foods: base }, { ko: '중급', en: 'Intermediate', pay: 2600, seconds: 90, tint: '#8ec8fa', foods: [...base, 'onion', 'pa'] }, { ko: '고급', en: 'Advanced', pay: 3000, seconds: 90, tint: '#ffce63', foods: [...base, 'onion', 'pa', 'eomuk'] }];
+  const PASS = 3, RANK = { wash: 0, chop: 1, add: 2 };
+  function order(text) {
+    const [who, does] = text.trim().split(' '), foods = who.split('+'), acts = does.split('>');
+    const ko = foods.map((f, i) => FOOD[f].ko + (i < foods.length - 1 ? FOOD[f].and : '')).join(' ') + ' ' + acts.map((a, i) => i < acts.length - 1 ? VERB[a].link : VERB[a].ko).join(' ');
+    const v = VERB[acts[0]].en, t = FOOD[foods[0]].them;
+    const en = v[0].toUpperCase() + v.slice(1) + ' the ' + foods.map(f => FOOD[f].en).join(' and ') + (acts[1] ? ', then ' + (acts[1] === 'add' ? 'put ' + t + ' in' : VERB[acts[1]].en + ' ' + t) : '');
+    return { ko, en, foods, acts };
+  }
+  const recipe = text => text.split(',').map(order);
+  function mix(list, random, lastFirst) {
+    const left = [...list], out = [];
+    while (left.length) {
+      // An order can come next when no other waiting order holds an earlier step for the same ingredient.
+      let can = left.filter(o => !left.some(p => p !== o && p.foods.some(f => o.foods.includes(f)) && RANK[p.acts[0]] < RANK[o.acts[0]]));
+      const prefer = test => { const some = can.filter(test); if (some.length) can = some; };
+      if (!out.length) prefer(o => o.ko !== lastFirst); // open each dish differently
+      else prefer(o => !o.foods.some(f => out[out.length - 1].foods.includes(f))); // move on to another ingredient
+      const o = can[Math.floor(random() * can.length)];
+      out.push(o); left.splice(left.indexOf(o), 1);
+    }
+    return out;
+  }
+  class Shift {
+    constructor(level, random = Math.random, first) { Object.assign(this, { level, random, left: LEVELS[level].seconds, dishes: 0, earned: 0, wrong: 0, missed: new Map(), last: -1, over: false }); this.cook(first); }
+    get now() { return this.orders[this.at]; }
+    get cleared() { return this.dishes >= PASS; }
+    cook(first) {
+      const list = RECIPES[this.level]; let n = Math.floor(this.random() * list.length);
+      if (n === this.last && list.length > 1) n = (n + 1) % list.length;
+      this.last = n; const open = this.orders?.[0].ko;
+      this.orders = first ? recipe(first) : mix(recipe(list[n]), this.random, open);
+      this.state = Object.fromEntries(LEVELS[this.level].foods.map(f => [f, { wash: false, chop: false, add: false }]));
+      this.at = 0; this.begin();
+    }
+    begin() { this.picked = new Set(); this.step = 0; }
+    miss(why) { this.wrong++; this.missed.set(this.now.ko, this.now); return { ok: false, why }; }
+    pick(food) {
+      if (this.picked.has(food)) return { ok: true, same: true };
+      if (!this.now.foods.includes(food)) return this.miss('Wrong ingredient');
+      this.picked.add(food); return { ok: true };
+    }
+    use(act) {
+      const o = this.now;
+      if (!this.picked.size) return { ok: false, soft: true, why: 'Ingredient first' };
+      if (o.acts[this.step] !== act) return this.miss('Wrong place');
+      if (this.picked.size < o.foods.length) return { ok: false, soft: true, why: 'One more ingredient' };
+      const r = { ok: true, foods: o.foods, was: o.foods.map(f => (this.state[f].chop ? 'cut-' : '') + f) };
+      for (const f of o.foods) this.state[f][act] = true;
+      if (++this.step < o.acts.length) return r;
+      r.order = o;
+      if (++this.at < this.orders.length) { this.begin(); return r; }
+      r.dish = true; r.pay = LEVELS[this.level].pay; this.dishes++; this.earned += r.pay; this.cook();
+      return r;
+    }
+  }
+  return { FOOD, VERB, RECIPES, LEVELS, PASS, order, recipe, mix, Shift };
+})();
+// ---- screens ----
+constructor(props) {
+  super(props);
+  this.host = window.frameElement?.matches?.('[data-kitchen-progress]') ? window.frameElement : null; // the main game
+  this.solo = !!window.KITCHEN_SOLO; // the page on its own: remember progress in this browser
+  this.save = { best: [0, 0, 0], clear: [false, false, false], hints: [], open: false };
+  try { const raw = this.host ? this.host.dataset.kitchenProgress : this.solo ? localStorage.getItem('first-day.kitchen-v2') : null; if (raw) Object.assign(this.save, JSON.parse(raw)); } catch (_) { /* start fresh */ }
+  this.state = { tick: 0 };
+  this.g = this.scene(this.props.scene ?? 'title', Number(this.props.level ?? 0));
+}
+componentWillUnmount() { cancelAnimationFrame(this.raf); this.hush(); }
+draw() { this.setState({ tick: this.state.tick + 1 }); }
+keep() { try { if (this.solo && !this.host) localStorage.setItem('first-day.kitchen-v2', JSON.stringify(this.save)); } catch (_) { /* play on */ } }
+tell(name, detail) { this.host?.dispatchEvent(new CustomEvent('kitchen-' + name, { detail })); }
+fresh(level, first, random) { return { mode: 'play', level, s: new this.KIT.Shift(level, random, first), t: 0, fx: [], face: null, faceTill: 0, id: 0 }; }
+// Opens any screen in a set state. Shifts wait on “hold” until the first tap, then run as normal.
+scene(name, level) {
+  let seed = 7; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const FIRST = ['water add, gochujang add, tteok chop, sugar add, tteok add',
+    'water add, pa wash, tteok+pa chop, gochujang+sugar add, onion wash, tteok add, onion chop, onion+pa add',
+    'water+gochujang add, onion wash>chop, tteok chop>add, pa wash>chop, sugar add, onion+pa add, eomuk chop>add'][level];
+  const g = this.fresh(level, FIRST, random), s = g.s;
+  const run = n => { for (let i = 0; i < n; i++) { const o = s.now; o.foods.forEach(f => s.pick(f)); o.acts.forEach(a => s.use(a)); } };
+  const dish = () => run(s.orders.length - s.at);
+  g.hold = true;
+  if (name === 'title' || name === 'help' || name === 'ready' || name === 'tip') g.mode = name;
+  if (name === 'title-open') { g.mode = 'title'; this.save.best = [6, 4, 0]; this.save.clear = [true, true, false]; }
+  if (name === 'one') { run(level === 0 ? 2 : 1); s.pick(s.now.foods[0]); s.left -= 8; }
+  if (name === 'two' && level === 0) { run(3); s.left -= 14; }
+  if (name === 'two' && level === 1) { run(2); s.pick('pa'); s.left = 79; }
+  if (name === 'two' && level === 2) { run(1); s.pick('onion'); const r = s.use('wash'); g.fx.push({ kind: 'work', act: 'wash', src: r.was, p: .4 }); s.left = 84; }
+  if (name === 'pay') { dish(); if (level) dish(); else s.cook('sugar add, tteok chop, gochujang add, water add, tteok add'); s.left -= level ? 52 : 24; g.fx.push({ kind: 'pop', text: '+' + this.won(s.earned / s.dishes), x: 195, y: 219, tone: 'coin', p: .2 }); g.face = 'pleased'; g.faceTill = 1.2; }
+  if (name === 'wrong') { run(2); s.pick('tteok'); const r = s.use('add'); s.left -= 19; g.fx.push({ kind: 'pop', text: r.why, x: 195, y: 216, p: .2 }); g.face = 'angry'; g.faceTill = .6; }
+  if (name === 'pause') { dish(); run(2); s.left -= 38; g.mode = 'pause'; }
+  if (name === 'clear' || name === 'fail') {
+    const n = name === 'clear' ? [5, 4, 4][level] : 2;
+    while (s.dishes < n) { if (name === 'fail' && s.dishes && s.at === 2 && s.wrong < 2) { s.miss(''); } if (name === 'fail' && s.at === 1 && s.wrong < 1) s.miss(''); run(1); }
+    s.left = 0; s.over = true; g.mode = 'done';
+    if (name === 'clear') { this.save.best[level] = n; for (let i = 0; i <= level; i++) this.save.clear[i] = true; }
+  }
+  return g;
+}
+won(n) { return '₩' + n.toLocaleString('en-US'); }
+go(mode) { cancelAnimationFrame(this.raf); this.raf = 0; this.hush(); this.g.mode = mode; this.draw(); }
+begin(level) { cancelAnimationFrame(this.raf); this.raf = 0; this.unlock(); this.g = this.fresh(level); this.tell('start'); this.speak(); this.wake(); this.draw(); }
+wake() {
+  this.g.hold = false; if (this.raf) return; this.last = 0;
+  const loop = now => {
+    const dt = this.last ? Math.min(.25, (now - this.last) / 1000) : 0; this.last = now; this.step(dt); this.draw();
+    this.raf = this.g.mode === 'play' ? requestAnimationFrame(loop) : 0;
+  };
+  this.raf = requestAnimationFrame(loop);
+}
+step(dt) {
+  const g = this.g, s = g.s; if (g.mode !== 'play') return;
+  g.t += dt; s.left = Math.max(0, s.left - dt);
+  const LONG = { pop: .9, work: .65, fly: .28 };
+  g.fx.forEach(f => { f.p += dt / (f.long ?? LONG[f.kind]); }); g.fx = g.fx.filter(f => f.p < 1);
+  if (!s.left) this.finish();
+}
+finish() {
+  const g = this.g; g.s.over = true; g.mode = 'done'; g.fx = []; this.hush(); this.sfx('end');
+  this.tell('finish', { pay: g.s.earned, progress: this.save });
+}
+kind(o) { return o.foods.length > 1 ? 'pair' : o.acts.length > 1 ? 'chain' : 'one'; }
+live() { const g = this.g; if (g.mode !== 'play') return false; if (g.hold) { this.unlock(); this.wake(); } return true; }
+bad(r, x, y) {
+  const g = this.g; g.fx = g.fx.filter(f => f.kind !== 'pop' || f.tone);
+  g.fx.push({ kind: 'pop', text: r.why, x, y, p: 0 }); this.sfx('wrong');
+  if (!r.soft) { g.face = 'angry'; g.faceTill = g.t + .7; }
+}
+spot(f) { // the ingredient's place in the tray
+  const list = this.KIT.LEVELS[this.g.level].foods, n = list.length, i = list.indexOf(f), cols = n === 4 ? 2 : n === 6 ? 3 : 4, w = n === 4 ? 186 : n === 6 ? 122 : 90;
+  const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), wide = inRow * w + (inRow - 1) * 6;
+  return { w, x: 195 - wide / 2 + (i - row * cols) * (w + 6) + w / 2, y: 504 + row * 114 };
+}
+pick(f) {
+  if (!this.live()) return;
+  const r = this.g.s.pick(f), at = this.spot(f);
+  if (!r.ok) this.bad(r, at.x, at.y - 6); else if (!r.same) this.sfx('pick');
+  this.draw();
+}
+use(act) {
+  if (!this.live()) return;
+  const g = this.g, s = g.s, r = s.use(act);
+  if (!r.ok) { this.bad(r, ...{ add: [195, 216], wash: [100, 339], chop: [290, 339] }[act]); this.draw(); return; }
+  if (r.order) { const k = this.kind(r.order); if (!this.save.hints.includes(k)) this.save.hints.push(k); }
+  this.sfx(act);
+  if (act === 'add') r.foods.forEach((f, i) => { const a = this.spot(f); g.fx.push({ kind: 'fly', src: r.was[i], x: a.x, y: a.y + 36, tx: 195 + (r.foods.length > 1 ? i * 48 - 24 : 0), ty: 210, p: 0 }); });
+  else { g.fx = g.fx.filter(f => f.act !== act); g.fx.push({ kind: 'work', act, src: r.was, p: 0 }); }
+  if (r.dish) {
+    const first = s.dishes === this.KIT.PASS;
+    this.save.best[g.level] = Math.max(this.save.best[g.level], s.dishes); if (first) this.save.clear[g.level] = true;
+    this.tell('pay', { pay: r.pay, earned: s.earned, progress: this.save });
+    this.sfx('coin'); if (first) this.sfx('clear');
+    g.fx.push({ kind: 'pop', text: '+' + this.won(r.pay), x: 195, y: 219, tone: 'coin', long: 1.3, p: 0 });
+    if (first) g.fx.push({ kind: 'pop', text: 'Level clear! Keep cooking', x: 195, y: 489, tone: 'good', long: 1.9, p: 0 });
+    g.face = 'pleased'; g.faceTill = g.t + 1.4;
+  }
+  this.keep(); if (r.order) this.speak(); this.draw();
+}
+// ---- sound ----
+// No audio yet. Fill these four in and the rest of the game already calls them at the right moments.
+unlock() {} // on Play, Resume and the first tap: browsers only allow sound after a tap
+speak(rate = 1) {} // the chef says this.g.s.now.ko. Repeat passes 1, Slow passes 0.75. Set this.talking while he speaks to move his mouth
+hearTip(id) {
+  this.hush();
+  const clip = new Audio(this.TIP_AUDIO[id]);
+  this.tipClip = clip;
+  clip.play().catch(() => {
+    if (this.tipClip !== clip) return;
+    this.tipFailed = true;
+    this.draw();
+  });
+  this.draw();
+}
+hush() {
+  this.tipClip?.pause();
+  this.tipClip = null;
+  this.tipFailed = false;
+}
+sfx(name) {} // pick, wash, chop, add, wrong, coin, clear, end
+// ---- what the page shows ----
+renderVals() {
+  const g = this.g, s = g.s, K = this.KIT, L = K.LEVELS[g.level], I = this.IMG, o = s.now, st = s.state, won = this.won;
+  const px = v => Object.entries(v).map(([k, n]) => k + ': ' + Math.round(n) + 'px').join('; ');
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const playing = g.mode === 'play', full = s.picked.size === o.foods.length, knows = this.save.hints.includes(this.kind(o));
+  // Touch acts on press, so quick players lose no time. Clicks cover keyboards.
+  const press = act => ({ down: e => { if (!e.button) act(); }, key: e => { if (e.detail === 0) act(); } });
+  const station = act => ({ ...press(() => this.use(act)), look: '' });
+  const left = Math.ceil(s.left), work = act => g.fx.filter(f => f.act === act);
+  const lay = (f, cut) => f.src.map((n, i) => ({ src: I[cut ? 'cut-' + n : n], at: px({ left: 50 + (f.src.length > 1 ? i * 66 - 33 : 0) }) }));
+  const chopFx = work('chop')[0], pot = [];
+  if (st.water.add) pot.push(st.gochujang.add ? 'in-red' : 'in-water'); else if (st.gochujang.add) pot.push('in-paste');
+  ['tteok', 'onion', 'eomuk', 'pa', 'sugar'].forEach(f => { if (st[f]?.add) pot.push('in-' + f); });
+  const total = Math.max(o.foods.length, o.acts.length), done = o.acts.length > 1 ? s.step : s.picked.size;
+  const kind = this.kind(o), hint = knows ? '' : kind === 'pair' ? (full ? 'Tap one place for both' : 'Tap both ingredients') : kind === 'chain' && s.step ? 'Now the next step' : full ? 'Now tap where it goes' : 'Tap the ingredient';
+  const face = g.face && g.t < g.faceTill ? g.face : this.talking && Math.floor(g.t * 7) % 2 ? 'talk' : 'calm';
+  const nod = still ? 0 : Math.floor(g.t * 4) % 2 * 6, ok = s.cleared, more = ok && g.level < 2;
+  const review = g.mode === 'done' ? [...s.missed.values()].slice(-2) : [], doneTop = 232 - review.length * 26;
+  const wide = this.spot('tteok').w;
+  return {
+    ...I, potSrc: I.add, sinkSrc: I.wash, boardSrc: I.chop, waterSrc: I.running,
+    kitchen: g.mode !== 'title' && g.mode !== 'help', title: g.mode === 'title' || g.mode === 'help', help: g.mode === 'help', ready: g.mode === 'ready', tip: g.mode === 'tip', paused: g.mode === 'pause', done: g.mode === 'done',
+    time: Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'), timeLook: 'color: ' + (left <= 15 && playing ? '#ff9b7d' : '#eee5bf'),
+    count: s.dishes + (ok ? '' : '/' + K.PASS), pips: [0, 1, 2].map(i => ({ look: 'background: ' + (i < s.dishes ? '#84d5a0' : '#3b344d') })), pay: won(s.earned),
+    bowls: Array.from({ length: s.dishes }, (_, i) => { const n = Math.max(3, s.dishes - 3); return { at: px(i < 3 ? { left: 279 + i * 32, top: 186 } : { left: 279 + (i - 3) * 64 / (n - 1), top: 249 }) }; }),
+    add: station('add'), wash: station('wash'), chop: station('chop'), inPot: pot.map(n => ({ src: I[n] })),
+    washing: work('wash').flatMap(f => lay(f)), running: work('wash').length > 0,
+    chopping: chopFx ? lay(chopFx, chopFx.p > .6) : [], knifeAt: chopFx && chopFx.p < .7 ? px({ left: 70, top: 18 + (still ? 0 : Math.floor(chopFx.p * 12) % 2 * 24) }) : px({ left: 129, top: 27 }),
+    arrows: playing && hint && full ? [[195, 162], [100, 321], [260, 321]].map(([x, y]) => ({ at: px({ left: x, top: y + nod }) })) : [],
+    chef: I[face], line: g.mode === 'ready' || g.mode === 'tip' ? '준비됐어?' : o.ko, hint: playing ? hint : '',
+    steps: playing && total > 1 ? done + '/' + total : '', stepsLook: 'background: ' + (done ? '#84d5a0' : '#efb849'),
+    foods: L.foods.map(f => { const x = st[f], on = s.picked.has(f); return { ...press(() => this.pick(f)), name: K.FOOD[f].tray, src: I[(x.chop ? 'cut-' : '') + f], gone: x.add, wet: x.wash && !x.add, fade: x.add ? 'opacity: 0.28' : '',
+      look: 'width: ' + wide + 'px; ' + (wide === 90 ? 'letter-spacing: ' + (f === 'pa' ? '-1.7px; ' : '-1px; ') : '') + (x.add ? 'background: #5d6684; color: #e6eaf7; box-shadow: inset 3px 3px #3b344d' : on ? 'background: #ffdf80; color: #17111d; box-shadow: inset 0 0 0 3px #fff4d5, 0 0 0 3px #ffdf80' : 'background: #d5dcf5; color: #17111d; box-shadow: inset 3px 3px #8f97b3, inset -3px -3px #ffffff') }; }),
+    fly: g.fx.filter(f => f.kind === 'fly').map(f => ({ src: I[f.src], at: px({ left: f.x + (f.tx - f.x) * f.p - 42, top: f.y + (f.ty - f.y) * f.p - Math.sin(f.p * Math.PI) * 60 - 34 }) + '; transform: scale(' + (1 - f.p * .5).toFixed(2) + ')' })),
+    pops: g.fx.filter(f => f.kind === 'pop').map(f => ({ text: f.text, at: px({ left: (f.tone === 'good' ? 195 : Math.max(96, Math.min(294, f.x))) - 165, top: f.y - 18 - (still ? 0 : Math.round(f.p * 10) * 3) }), tone: f.tone === 'coin' ? 'color: #efb849; font-size: 27px; line-height: 33px' : f.tone ? 'color: #84d5a0; font-size: 22px' : 'color: #ff9b7d' })),
+    repeat: () => { if (this.live()) { this.unlock(); this.speak(); } }, slow: () => { if (this.live()) { this.unlock(); this.speak(.75); } },
+    pause: () => { if (playing) this.go('pause'); }, resume: () => { g.mode = 'play'; this.unlock(); this.speak(); this.wake(); this.draw(); }, quit: () => { this.go('pause'); this.finish(); this.draw(); },
+    level: L.ko, seconds: L.seconds, rate: won(L.pay), play: () => this.begin(g.level), howTo: () => this.go('help'), closeHelp: () => this.go('title'), openTip: () => this.go('tip'), closeTip: () => this.go('ready'),
+    back: () => { this.g = this.scene('title', g.level); this.go('title'); },
+    tipMessage: this.tipFailed ? 'Audio unavailable. Tap again to retry.' : 'Tap a card to hear the Korean.',
+    tipAt: px({ top: [96, 60, 24][g.level] }),
+    verbs: ['wash', 'chop', 'add'].map(a => ({ ...K.VERB[a], hear: () => this.hearTip(a), src: I[a], blade: a === 'chop', size: a === 'add' ? 'width: 99px; height: 81px; margin-left: -49px' : 'width: 91px; height: 75px; margin-left: -45px' })),
+    words: L.foods.map(f => ({ ...K.FOOD[f], hear: () => this.hearTip(f), src: I[f] })),
+    face: I[ok ? 'pleased' : 'calm'], faceAt: px({ top: doneTop - 165 }), doneAt: px({ top: doneTop }), heading: ok ? '퇴근!' : '다시 해 볼까?',
+    sub: ok ? (more ? K.LEVELS[g.level + 1].ko + ' is open' : 'You finished 주방!') : 'Complete 3 dishes to clear', made: s.dishes + '개', sum: s.dishes + ' × ' + won(L.pay), wrong: s.wrong + '번', payLook: 'color: ' + (s.earned ? '#2c6b50' : '#a8321f'),
+    hasReview: review.length > 0, review,
+    nextText: more ? K.LEVELS[g.level + 1].ko + ' 시작' : '다시 하기', next: () => { if (!more) return this.begin(g.level); this.g = this.scene('ready', g.level + 1); this.go('ready'); },
+    stew: ['add', 'in-red', 'in-tteok', 'in-onion', 'in-pa', 'in-eomuk'].map(n => ({ src: I[n] })),
+    canUnlock: this.solo && !this.host && !(this.save.clear[0] && this.save.clear[1]), unlockText: this.save.open ? 'Preview: lock levels' : 'Preview: unlock levels', unlock: () => { this.save.open = !this.save.open; this.keep(); this.draw(); },
+    levels: K.LEVELS.map((x, i) => { const open = i === 0 || this.save.clear[i - 1] || this.save.open, best = this.save.best[i]; return { ko: x.ko, en: x.en, tint: x.tint, n: i + 1, open, shut: !open, clear: this.save.clear[i], fresh: !this.save.clear[i], best: best ? best + (best > 1 ? ' dishes' : ' dish') : '—',
+      look: 'background: ' + (open ? '#eee5bf' : '#b9b3a6'), note: i ? 'Clear ' + K.LEVELS[i - 1].ko : '', name: x.ko + ' ' + x.en + (open ? '' : ', locked'),
+      pick: () => { if (!open) return; this.g = this.scene('ready', i); this.go('ready'); } }; })
+  };
+}
+}
+
+start(Component);
+</script>
+</body>
+</html>

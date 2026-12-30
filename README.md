@@ -31,7 +31,7 @@ npm run dev -- --host 0.0.0.0
 
 Open Vite's Local address on the computer or its Network address on a phone connected to the same Wi-Fi. Play in portrait.
 
-Start at Home with ₩32,100. Tap a bill to pay it. Due dates are informational. Choose **Go to work → Restaurant → Dishwashing → Beginner** to earn more. Tap the matching sink, then swipe up when it fills. Only completed shifts credit the wallet. This prototype has no audio.
+Start at Home with ₩32,100. Tap a bill to pay it. Due dates are informational. Choose **Go to work → Restaurant → Dishwashing → Beginner** to earn more. Tap the matching sink, then swipe up when it fills. Dishwashing pays at the end of a completed shift. Clear 설거지 고급 to unlock **식당 Lv. 2 → 주방**. Kitchen dishes pay into the wallet as soon as they are finished, even if you leave the shift early. Tap a kitchen Tip card to hear its Korean pronunciation. Restaurant shift audio is pending.
 
 The browser saves the wallet, paid bills and game progress locally. The convenience store and both secret workplaces are locked. Existing convenience store scores are preserved.
 

@@ -9,7 +9,7 @@ import { help } from './ui/help.ts'
 import { paused } from './ui/paused.ts'
 import { results } from './ui/results.ts'
 import { home, workplaces } from './ui/home.ts'
-import { dishwashing } from './ui/dishwashing.ts'
+import { restaurantJob } from './ui/restaurant.ts'
 import { creditPay } from './game/wallet.ts'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
@@ -71,9 +71,9 @@ function showHome() {
 }
 function showJobs(restaurantOpen=false) {
   openHub()
-  workplaces(stage,profile,showHome,()=>{
+  workplaces(stage,profile,showHome,job=>{
     openHub()
-    dishwashing(stage,profile,()=>showJobs(true),showHome)
+    restaurantJob(stage,profile,job,()=>showJobs(true),showHome)
   },showTitle,storeOpen,restaurantOpen)
 }
 function showTitle() {
