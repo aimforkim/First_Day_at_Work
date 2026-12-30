@@ -1,5 +1,6 @@
 import { bills, billSummary, payBill, type Bill } from '../game/wallet.ts'
 import { save, type Save } from '../storage.ts'
+import { unlockRequirement, type RestaurantJob } from './restaurant.ts'
 import { money } from './shift.ts'
 import restaurant from '../homepage-design/art/shop-restaurant.png'
 import mystery from '../homepage-design/art/shop-mystery.png'
@@ -72,10 +73,9 @@ export function home(root: HTMLElement, profile: Save, work: () => void) {
   }
 }
 
-export function workplaces(root: HTMLElement, profile: Save, back:()=>void, play:(job: 'dish' | 'kitchen')=>void, store:()=>void, storeOpen:boolean, restaurantOpen=false) {
+export function workplaces(root: HTMLElement, profile: Save, back:()=>void, play:(job: RestaurantJob)=>void, store:()=>void, storeOpen:boolean, restaurantOpen=false) {
   const shops=[['식당','Restaurant'],['편의점','Convenience store'],['???','Secret job'],['???','Secret job']]
-  const kitchenOpen = profile.dishes.clear[2]
-  const jobs=[['설거지','Dishwashing'],['주방','Kitchen'],['분식 주문 받기','Taking snack orders']]
+  const jobs = [['dish','설거지','Dishwashing'],['kitchen','주방','Kitchen'],['orders','분식 주문 받기','Taking snack orders']] as const
   root.innerHTML=`<section class="workplaces">
     <header><div class="hub-bar"><button class="key primary home-link">Home</button>
       <h1>Workplaces</h1><strong>${money(profile.wallet.balance)}</strong></div></header>
@@ -103,17 +103,19 @@ export function workplaces(root: HTMLElement, profile: Save, back:()=>void, play
       return
     }
     list.innerHTML=`<h2><span lang="ko">식당</span> Restaurant</h2>
-      ${jobs.map(([ko,en],i)=>`<button class="job key" ${i===2 || (i===1 && !kitchenOpen) ? 'disabled' : ''}>
+      ${jobs.map(([job,ko,en],i)=>{
+        const requirement = unlockRequirement(profile, job)
+        return `<button class="job key" ${requirement ? 'disabled' : ''}>
         <span class="badge">LV<strong>${i+1}</strong></span>
         <span><strong lang="ko">${ko}</strong>${en}</span>
-        <b>${i===2 ? 'Coming soon' : i===1 && !kitchenOpen ? 'Clear 설거지 고급' : 'Play'}</b>
-      </button>`).join('')}
+        <b>${requirement || 'Play'}</b>
+      </button>`}).join('')}
       <div class="job bonus"><img src="${ghost}" alt="" width="42">
         <span><strong>Bonus: ???</strong>Clear all 3 jobs</span>
         <b><img src="${lock}" width="20" alt="Locked">2x pay</b></div>`
-    const [dish, kitchen] = list.querySelectorAll<HTMLButtonElement>('button')
-    dish.onclick = () => play('dish')
-    if (kitchenOpen) kitchen.onclick = () => play('kitchen')
+    list.querySelectorAll<HTMLButtonElement>('button').forEach((button, i) => {
+      if (!button.disabled) button.onclick = () => play(jobs[i][0])
+    })
   }
   cards[0].onclick=()=>showJobs(cards[0].getAttribute('aria-expanded')!=='true')
   if(storeOpen) cards[1].onclick=store
