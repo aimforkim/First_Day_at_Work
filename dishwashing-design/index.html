@@ -98,7 +98,7 @@ SCENE = 'title'; START = 0;
 CATS = [{ id: 'cup', ko: '컵', say: '사장님, 여기 컵이요!' }, { id: 'bowl', ko: '그릇', say: '사장님, 그릇이요!' }, { id: 'plate', ko: '접시', say: '사장님, 여기 접시 나갑니다!' }, { id: 'spoon', ko: '수저', say: '사장님, 수저 여기요!' }];
 WORD = { cup: '컵', bowl: '그릇', plate: '접시', spoon: '숟가락', chop: '젓가락' };
 DIFF = [{ ko: '초급', n: 2, from: 2.0, to: 1.4 }, { ko: '중급', n: 3, from: 1.5, to: 1.1 }, { ko: '고급', n: 4, from: 1.2, to: 0.8 }];
-PHASE = [{ at: 0, ko: '영업 시작', say: '자, 오늘도 잘 부탁해!' }, { at: 15, ko: '손님 입장', say: '손님 들어온다!' }, { at: 30, ko: '바쁜 시간', say: '슬슬 바빠진다!' }, { at: 45, ko: '피크타임', say: '야야! 빨리빨리!' }];
+PHASE = [{ at: 0, ko: '영업 시작', say: '자, 오늘도 잘 부탁해!' }, { at: 15, ko: '손님 입장', say: '손님 들어온다!' }, { at: 30, ko: '바쁜 시간', say: '아이고, 손님이 몰리네!' }, { at: 45, ko: '피크타임', say: '야야! 빨리빨리!' }];
 VISIBLE = 3; EARN = 2000; FINE = 300; PASS = 7000; CAP = 8; LONG = 60;
 LEVELS = [{ en: 'Beginner', what: '컵, 그릇', tint: '#84d5a0' }, { en: 'Intermediate', what: '컵, 그릇, 접시', tint: '#8ec8fa' }, { en: 'Advanced', what: '컵, 그릇, 접시, 수저', tint: '#ffce63' }];
 constructor(props) {
@@ -124,6 +124,7 @@ begin(diff) {
 this.host?.dispatchEvent(new Event('dish-start'));
 cancelAnimationFrame(this.raf);
 this.g = this.fresh(diff); this.last = 0;
+this.cue('boss-0');
 const loop = (now) => { const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0; this.last = now; this.step(dt); this.draw(); if (this.g.mode === 'play') this.raf = requestAnimationFrame(loop); };
 this.raf = requestAnimationFrame(loop);
 }
@@ -133,7 +134,15 @@ pick(g) { const n = this.DIFF[g.diff].n; if (!g.bag || !g.bag.length) { g.bag = 
 dropY(p, floor) { return this.LAY.y0 - 54 + (floor - this.LAY.y0) * (0.35 * p + 0.65 * p * p); }
 step(dt) {
 const g = this.g, d = this.DIFF[g.diff], lay = this.LAY;
+const previous = g.t;
 g.t += dt;
+const remaining = Math.ceil(this.LONG - g.t);
+if (remaining >= 1 && remaining <= 5 && remaining !== Math.ceil(this.LONG - previous)) {
+  this.cue('tick');
+}
+this.PHASE.forEach(({at}, i) => {
+  if (previous < at && g.t >= at) this.cue('boss-' + i);
+});
 const every = d.from + (d.to - d.from) * this.pace(g.t), v = 1 / (every * this.VISIBLE), floor = lay.floor[d.n];
 g.due -= dt;
 if (g.due <= 0 && g.t < this.LONG) { g.items.push({ id: ++g.id, kind: this.pick(g), p: 0, turn: Math.random() < 0.5 ? -1 : 1 }); g.due += every; }
@@ -149,22 +158,27 @@ if (g.t >= this.LONG && !g.items.length && !g.fly.length) g.wait = (g.wait || 0)
 if (g.wait > 0 && (g.wait > 3 || !g.count.some((c) => c >= this.CAP))) {
   g.mode = 'done';
   this.save.best[g.diff] = Math.max(this.save.best[g.diff], g.pay);
-  if (g.pay >= this.PASS) this.save.clear[g.diff] = true;
+  if (g.pay >= this.PASS) { this.save.clear[g.diff] = true; this.cue('clear'); }
   this.host?.dispatchEvent(new CustomEvent('dish-finish', { detail: { pay: g.pay, progress: this.save } }));
 }
 }
-crash(x, y, text) { const g = this.g; const cut = Math.min(g.pay, this.FINE); g.miss++; g.pay -= cut; g.fined += cut; g.fx.push({ id: ++g.id, x, y, text: cut ? '-₩' + cut : text, note: cut ? text : '', p: 0 }); }
+cue(detail) { this.host?.dispatchEvent(new CustomEvent('dish-cue', { detail })); }
+crash(x, y, text) { this.cue('miss'); const g = this.g; const cut = Math.min(g.pay, this.FINE); g.miss++; g.pay -= cut; g.fined += cut; g.fx.push({ id: ++g.id, x, y, text: cut ? '-₩' + cut : text, note: cut ? text : '', p: 0 }); }
 sort(n) {
 const g = this.g; if (g.mode !== 'play' || !g.items.length) return;
 const b = this.LAY.sinks[this.DIFF[g.diff].n][n], i = g.items.shift(), tx = b.l + b.w / 2, ty = b.t + b.h * 0.6;
 const right = (i.kind === 'chop' ? 'spoon' : i.kind) === this.CATS[n].id, full = g.count[n] >= this.CAP;
-if (right && !full) { g.ok++; g.count[n]++; } else this.crash(tx, ty, full ? '꽉 찼어요!' : '틀렸어요!');
+if (right && !full) {
+  g.ok++; g.count[n]++;
+  this.cue(g.count[n] === this.CAP ? 'full' : 'tap');
+} else this.crash(tx, ty, full ? '꽉 찼어요!' : '틀렸어요!');
 g.fly.push({ id: i.id, kind: i.kind, x: this.LAY.x, y: this.dropY(i.p, this.LAY.floor[this.DIFF[g.diff].n]) + 26, tx, ty, p: 0, good: right && !full });
 }
 empty(n) {
 const g = this.g; if (g.mode !== 'play' || g.count[n] < this.CAP) return;
 const b = this.LAY.sinks[this.DIFF[g.diff].n][n];
 g.count[n] = 0; g.empties++; g.pay += this.EARN;
+this.cue('earn');
 g.fx.push({ id: ++g.id, x: b.l + b.w / 2, y: b.t + 20, text: '+₩2,000', p: 0, good: true, coin: true }); g.fx.push({ id: ++g.id, x: b.l + b.w / 2, y: b.t + 40, stack: this.CATS[n].id, p: 0 });
 if (!g.voice) g.voice = { n, text: this.CATS[n].say, left: 1.7 };
 }
@@ -178,7 +192,7 @@ const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-mo
 const blink = calm || Math.floor(g.t * 4) % 2 === 0;
 const live = g.mode === 'play' || g.mode === 'still';
 let ph = 0; this.PHASE.forEach((p, i) => { if (g.t >= p.at) ph = i; });
-let line = null; this.PHASE.forEach((p) => { const s = Math.max(0, p.at - 2); if (g.t >= s && g.t < s + 5) line = p.say; });
+let line = g.t < this.PHASE[ph].at + 5 ? this.PHASE[ph].say : null;
 if (g.mode === 'still') line = g.voice ? null : this.PHASE[ph].say;
 const left = Math.max(0, Math.ceil(this.LONG - g.t));
 const sinks = lay.sinks[d.n].map((b, n) => {

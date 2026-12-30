@@ -7,7 +7,7 @@ Open `index.html` in a browser for standalone play. The main game embeds this pr
 - `art/`: pixel art at 1x.
 
 Keep this folder inside the game folder, because it uses the fonts in `../fonts/`.
-Best pay and cleared levels are not saved: they reset when the page reloads. There is no sound yet.
+Standalone play is silent and resets best pay and cleared levels on reload. Launch Dishwashing from the main game for saved progress, music, effects and Korean dialogue.
 
 ## Rules in this version (2026-12-27)
 

@@ -71,10 +71,11 @@ function showHome() {
 }
 function showJobs(restaurantOpen=false) {
   openHub()
-  workplaces(stage,profile,showHome,()=>{
-    openHub()
-    dishwashing(stage,profile,()=>showJobs(true),showHome)
-  },showTitle,storeOpen,restaurantOpen)
+  workplaces(stage,profile,showHome,showDishes,showTitle,storeOpen,restaurantOpen)
+}
+function showDishes() {
+  openHub()
+  dishwashing(stage,profile,()=>showJobs(true),showHome)
 }
 function showTitle() {
   screen = 'title'
@@ -244,4 +245,6 @@ function background() {
 }
 document.addEventListener('visibilitychange',()=>{if (document.hidden) background()})
 window.addEventListener('pagehide',background)
-showHome()
+// Keep previously shared playtest links as shortcuts to the level selector.
+if (new URLSearchParams(location.search).get('preview')==='dish-sounds') showDishes()
+else showHome()
