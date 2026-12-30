@@ -12,7 +12,7 @@ export function results(stage: HTMLElement, g: Shift, canPlay: (p: Phrase) => bo
     <div><dt>Customers served</dt><dd>${g.served}</dd></div><div><dt>Walked out</dt><dd>${g.walked}</dd></div><div><dt>Best combo</dt><dd>${g.bestCombo}</dd></div></dl>
     <h2>Phrases to review</h2><div class="review-list">${review.length ? review.map(p=>`<article><div><p lang="ko">${p.ko}</p><p class="small">${p.en}</p></div><button class="key play-line" data-id="${p.id}" aria-label="Play phrase ${p.id}">Play</button></article>`).join('') : '<p class="small">No missed phrases.</p>'}</div>
     <p class="small voice-note" ${review.some(p=>!canPlay(p)) ? '' : 'hidden'}>${noVoice}</p>
-    <div class="result-actions"><button class="key primary again">Retry Lv.${g.level}</button><button class="key levels">Levels</button></div>
+    <div class="result-actions"><button class="key primary again"><span lang="ko">다시 하기</span><span lang="en">Retry Lv.${g.level}</span></button><button class="key levels"><span lang="ko">난이도 고르기</span><span lang="en">Choose difficulty</span></button></div>
     <button class="key home-link">Home</button></section></div>`
   stage.querySelector<HTMLButtonElement>('.home-link')!.onclick=home
   stage.querySelector<HTMLButtonElement>('.levels')!.onclick=levels

@@ -27,8 +27,33 @@ export function attachSounds(frame:HTMLIFrameElement) {
     music.pause()
   }
   document.addEventListener('visibilitychange',syncMusic)
-  frame.addEventListener('dish-finish',stopMusic)
   let voiceEnd=0
+  let paused=false
+  let shift=0
+  const sources=new Set<AudioBufferSourceNode>()
+  frame.addEventListener('dish-pause',()=>{
+    paused=true
+    stopMusic()
+    void context.suspend()
+  })
+  frame.addEventListener('dish-resume',()=>{
+    paused=false
+    void context.resume()
+    playing=true
+    syncMusic()
+  })
+  frame.addEventListener('dish-finish',()=>{
+    stopMusic()
+    if (!paused) return
+    // Discard suspended sounds when a player abandons the shift.
+    shift++
+    for (const source of sources) source.stop()
+    sources.clear()
+    effects.gain.cancelScheduledValues(context.currentTime)
+    effects.gain.value=1
+    voiceEnd=0
+    paused=false
+  })
   for (const cue of ['boss-0','tap','full','earn','player','miss','clear','tick','boss-1','boss-2','boss-3']) {
     const loaded=fetch('./dish-sfx/'+cue+'.wav')
       .then(response=>{
@@ -47,10 +72,13 @@ export function attachSounds(frame:HTMLIFrameElement) {
     syncMusic()
   })
   async function play(cue:string) {
+    const currentShift=shift
     const clip=await clips.get(cue)
-    if (!clip || document.hidden || context.state==='closed') return
-    if (context.state==='suspended') void context.resume()
+    if (!clip || currentShift!==shift || document.hidden || context.state==='closed') return
+    if (!paused && context.state==='suspended') void context.resume()
     const source=context.createBufferSource()
+    sources.add(source)
+    source.onended=()=>sources.delete(source)
     source.buffer=clip
     if (cue.startsWith('boss-') || cue==='player') {
       // Let the splash start first. Keep speech separate even on consecutive swipes.

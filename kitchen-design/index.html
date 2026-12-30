@@ -13,6 +13,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#181321}
 #screen{position:absolute;left:50%;top:50%;width:390px;height:844px}
 button{-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
+.result-en{display:block;font:15px/18px GalmuriS,monospace}
 </style>
 </head>
 <body>
@@ -117,8 +118,8 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 28px">오늘 급여</span><span style="font-family: GalmuriB, monospace; font-size: 32px; line-height: 38px; {{ payLook }}">{{ pay }}</span></div></div>
 <sc-if value="{{ hasReview }}" hint-placeholder-val="{{ false }}"><div style="text-align: left"><div style="text-align: center; font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">Orders to review</div>
 <sc-for list="{{ review }}" as="o" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 2px dotted #b6aa81"><span style="line-height: 18px"><span style="display: block; font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">{{ o.ko }}</span>{{ o.en }}</span></div></sc-for></div></sc-if>
-<button onClick="{{ next }}" style="height: 63px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">{{ nextText }}</button>
-<button onClick="{{ back }}" style="height: 51px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px">난이도 고르기</button>
+<button onClick="{{ next }}" style="height: 63px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px"><span lang="ko">{{ nextText }}</span><span lang="en" class="result-en">{{ nextEnglish }}</span></button>
+<button onClick="{{ back }}" style="height: 51px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px"><span lang="ko">난이도 고르기</span><span lang="en" class="result-en">Choose difficulty</span></button>
 </div></sc-if>
 </div>
 </template>
@@ -474,7 +475,8 @@ renderVals() {
     face: I[ok ? 'pleased' : 'calm'], faceAt: px({ top: doneTop - 165 }), doneAt: px({ top: doneTop }), heading: ok ? '퇴근!' : '다시 해 볼까?',
     sub: ok ? (more ? K.LEVELS[g.level + 1].ko + ' is open' : 'You finished 주방!') : 'Complete 3 dishes to clear', made: s.dishes + '개', sum: s.dishes + ' × ' + won(L.pay), wrong: s.wrong + '번', payLook: 'color: ' + (s.earned ? '#2c6b50' : '#a8321f'),
     hasReview: review.length > 0, review,
-    nextText: more ? K.LEVELS[g.level + 1].ko + ' 시작' : '다시 하기', next: () => { if (!more) return this.begin(g.level); this.g = this.scene('ready', g.level + 1); this.go('ready'); },
+    nextText: more ? K.LEVELS[g.level + 1].ko + ' 시작' : '다시 하기',
+    nextEnglish: more ? 'Start ' + K.LEVELS[g.level + 1].en : 'Play again', next: () => { if (!more) return this.begin(g.level); this.g = this.scene('ready', g.level + 1); this.go('ready'); },
     stew: ['add', 'in-red', 'in-tteok', 'in-onion', 'in-pa', 'in-eomuk'].map(n => ({ src: I[n] })),
     canUnlock: this.solo && !this.host && !(this.save.clear[0] && this.save.clear[1]), unlockText: this.save.open ? 'Preview: lock levels' : 'Preview: unlock levels', unlock: () => { this.save.open = !this.save.open; this.keep(); this.draw(); },
     levels: K.LEVELS.map((x, i) => { const open = i === 0 || this.save.clear[i - 1] || this.save.open, best = this.save.best[i]; return { ko: x.ko, en: x.en, tint: x.tint, n: i + 1, open, shut: !open, clear: this.save.clear[i], fresh: !this.save.clear[i], best: best ? best + (best > 1 ? ' dishes' : ' dish') : '—',

@@ -10,7 +10,7 @@ import { paused } from './ui/paused.ts'
 import { results } from './ui/results.ts'
 import { home, workplaces } from './ui/home.ts'
 import roomTrack from './homepage-design/room.mp3'
-import { restaurantJob } from './ui/restaurant.ts'
+import { restaurantJob, type RestaurantJob } from './ui/restaurant.ts'
 import { creditPay } from './game/wallet.ts'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
@@ -93,7 +93,7 @@ function showJobs(restaurantOpen=false) {
   workplaces(stage,profile,showHome,showRestaurantJob,showTitle,storeOpen,restaurantOpen)
   syncRoomMusic()
 }
-function showRestaurantJob(job: 'dish' | 'kitchen') {
+function showRestaurantJob(job: RestaurantJob) {
   roomMusic.pause()
   openHub()
   restaurantJob(stage,profile,job,()=>showJobs(true),showHome)

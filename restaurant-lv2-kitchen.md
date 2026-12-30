@@ -23,4 +23,4 @@ Shifts last **60 seconds on 초급** and **90 seconds on 중급 and 고급**. **
 
 ### Audio
 
-The **주방장님** is an 아저씨 in his early 50s. Give him a clear, conversational Korean voice. Record whole instructions so “이랑” and “-고” sound natural. Use running water for washing, knife taps on wood for chopping, and a drop or splash for adding to the pot. Use a short, soft tone for a wrong selection and a coin sound with the exact **+₩ amount** on screen when a dish earns pay. Keep effects below the chef’s voice so the next instruction stays audible.
+The **주방장님** has no stated gender or age. The design uses the same head and face as the 사장님 in 설거지, with a cook’s hat, red neckerchief and white jacket. Use a clear, conversational, gender-neutral Korean voice. Record whole instructions so “이랑” and “-고” sound natural. Use running water for washing, knife taps on wood for chopping, and a drop or splash for adding to the pot. Use a short, soft tone for a wrong selection and a coin sound with the exact **+₩ amount** on screen when a dish earns pay. Keep effects below the chef’s voice so the next instruction stays audible.

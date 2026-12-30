@@ -13,6 +13,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#181321}
 a{color:#30395e}a:hover{color:#1d213b}
 button{border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
+.result-en{display:block;font:15px/18px GalmuriS,monospace}
+.dish-words{display:flex;justify-content:center;gap:6px}
+.dish-word,.dish-group{border:3px solid #17111d;background:#fff4d5;color:#17111d;font:16px/20px GalmuriS,monospace}
+.dish-word{flex:1;min-width:0;padding:9px 0}
+.dish-word img{display:block;margin:auto;width:72px;height:61px;image-rendering:pixelated}
+.dish-word strong{display:block;font:24px/34px GalmuriB,monospace}
+.dish-group{background:#ffdf80;padding:8px;font:20px/24px GalmuriB,monospace}
+.dish-word:active,.dish-group:active{background:#84d5a0}
 </style>
 </head>
 <body>
@@ -20,8 +28,8 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 <template id="view">
 <div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #17111d; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; user-select: none; -webkit-user-select: none">
 <img src="{{ bg }}" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 846px; image-rendering: pixelated">
-<div style="position: absolute; left: 0; top: 0; width: 390px; height: 72px; box-sizing: border-box; padding: 8px 14px 0; background: #140f1e; color: #c3c8d8; display: grid; grid-template-columns: 1fr 1fr 1fr">
-<div>TIME LEFT<div style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px; {{ timeLook }}">{{ time }}</div></div>
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 72px; box-sizing: border-box; padding: 8px 14px 0; background: #140f1e; color: #c3c8d8; display: grid; grid-template-columns: 136px 1fr 100px">
+<div style="display: flex; gap: 10px"><button aria-label="Pause shift" onClick="{{ pause }}" style="position: relative; flex: none; width: 45px; height: 45px; margin-top: 3px; padding: 0; border: 0; border-radius: 0; cursor: pointer; background: #ffcb51; box-shadow: inset 3px 3px #ffe798, inset -3px -4px #c17a29"><span style="position: absolute; left: 13px; top: 11px; width: 6px; height: 21px; background: #222847"></span><span style="position: absolute; left: 25px; top: 11px; width: 6px; height: 21px; background: #222847"></span></button><div style="white-space: nowrap">TIME LEFT<div style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px; {{ timeLook }}">{{ time }}</div></div></div>
 <div style="text-align: center"><div style="font-family: GalmuriB, monospace; font-size: 18px; line-height: 22px; {{ phaseLook }}">{{ phase }}</div><div aria-hidden="true" style="display: flex; gap: 3px; margin-top: 9px"><sc-for list="{{ steps }}" as="s"><span style="flex: 1; height: 9px; {{ s.look }}"></span></sc-for></div></div>
 <div style="text-align: right">PAY<div style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px; color: #efb849">{{ pay }}</div></div>
 </div>
@@ -43,10 +51,38 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 <sc-if value="{{ hasLine }}"><div style="position: absolute; left: 0; top: 72px; width: 120px; height: 105px; overflow: hidden; pointer-events: none"><img src="{{ boss }}" alt="사장님" style="position: absolute; left: 0; top: -21px; width: 120px; height: 168px; image-rendering: pixelated"></div>
 <div aria-live="polite" style="position: absolute; left: 129px; top: 78px; width: 255px; height: 48px; box-sizing: border-box; padding: 0 12px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px; line-height: 42px; white-space: nowrap; pointer-events: none">{{ line }}<span aria-hidden="true" style="position: absolute; left: -15px; top: 18px; width: 12px; height: 9px; background: #17111d"></span></div></sc-if>
 <sc-if value="{{ hasVoice }}"><div aria-live="polite" style="position: absolute; box-sizing: border-box; padding: 8px 6px; background: #fff4d5; border: 3px solid #17111d; font-family: GalmuriB, monospace; text-align: center; word-break: keep-all; pointer-events: none; {{ voiceAt }}">{{ voice }}</div></sc-if>
-<sc-if value="{{ idle }}"><div style="position: absolute; left: 33px; top: 228px; width: 324px; box-sizing: border-box; padding: 15px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 9px">
-<div style="text-align: center; font-family: GalmuriB, monospace; font-size: 28px; line-height: 34px">설거지 {{ level }}</div>
-<div style="text-align: center; font-size: 16px; line-height: 24px">싱크대를 비울 때마다 <span style="font-family: GalmuriB, monospace; font-size: 18px; color: #7b3f12">+₩2,000</span></div>
-<button onClick="{{ start }}" style="height: 60px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">영업 시작</button>
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(24,18,33,0.6)"></div>
+<div style="position: absolute; left: 24px; top: 228px; width: 342px; box-sizing: border-box; padding: 21px 18px 18px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; text-align: center; font-family: GalmuriB, monospace; font-weight: 400; font-size: 32px; line-height: 38px">설거지 {{ level }}</h2>
+<div style="border-top: 3px dashed #8f825d; border-bottom: 3px dashed #8f825d; padding: 12px 0; text-align: center; line-height: 24px"><span style="font-family: GalmuriB, monospace; font-size: 20px; line-height: 28px">싱크대 비우기 <span style="white-space: nowrap; color: #7b3f12">{{ rate }}</span></span><br>Earn {{ passLine }} in {{ seconds }} seconds.</div>
+<button onClick="{{ play }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 26px">Play</button>
+<button onClick="{{ openTip }}" style="height: 57px; padding: 0; background: #ffdf80; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #c17a29; font-family: GalmuriB, monospace; font-size: 22px">Tip</button>
+<button onClick="{{ back }}" style="height: 48px; padding: 0; background: none; color: #453c26; border: 0; border-radius: 0; cursor: pointer; font-family: GalmuriB, monospace; font-size: 18px">← 난이도 고르기</button>
+</div></sc-if>
+
+<sc-if value="{{ tip }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(24,18,33,0.72)"></div>
+<div style="position: absolute; left: 18px; width: 354px; box-sizing: border-box; padding: 18px 15px 15px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 12px; text-align: center; top: 50%; transform: translateY(-50%);">
+<h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 32px; line-height: 38px">Tip</h2>
+<div role="status" style="font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">{{ tipMessage }}</div>
+<div class="dish-words">
+<sc-for list="{{ words }}" as="w"><button class="dish-word" onClick="{{ w.hear }}"><img src="{{ w.src }}" alt=""><strong>{{ w.ko }}</strong>{{ w.en }}</button></sc-for>
+</div>
+<sc-if value="{{ utensils }}">
+<button class="dish-group" onClick="{{ hearUtensils }}">수저 · Utensils</button>
+<div class="dish-words">
+<sc-for list="{{ tools }}" as="w"><button class="dish-word" onClick="{{ w.hear }}"><img src="{{ w.src }}" alt=""><strong>{{ w.ko }}</strong>{{ w.en }}</button></sc-for>
+</div>
+<div>Use the 수저 sink for both.</div>
+</sc-if>
+<div style="border-top: 3px dashed #8f825d; padding-top: 10px">Tap the matching sink for each item.<br>Swipe up when it’s full ({{ capacity }}/{{ capacity }}).</div>
+<button onClick="{{ closeTip }}" style="height: 60px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">Got it</button>
+</div></sc-if>
+<sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(24,18,33,0.72)"></div>
+<div style="position: absolute; left: 24px; top: 258px; width: 342px; box-sizing: border-box; padding: 24px 18px 18px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 14px; text-align: center">
+<h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 35px; line-height: 42px">Paused</h2>
+<div>End early and lose this shift’s pay.</div>
+<button onClick="{{ resume }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">Resume</button>
+<button onClick="{{ quit }}" style="height: 54px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px">End shift</button>
 </div></sc-if>
 <sc-if value="{{ done }}"><div style="position: absolute; left: 0; top: 72px; width: 390px; height: 772px; background: rgba(24,18,33,0.72)"></div>
 <div style="position: absolute; left: 24px; top: 238px; width: 342px; box-sizing: border-box; padding: 24px 20px 20px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; text-align: center; display: flex; flex-direction: column; gap: 14px">
@@ -56,8 +92,8 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 <div style="display: flex; justify-content: space-between"><span>실수 {{ miss }}</span><span>{{ fines }}</span></div>
 <div style="display: flex; justify-content: space-between"><span>정확도</span><span>{{ acc }}</span></div>
 <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 28px">오늘 급여</span><span style="font-family: GalmuriB, monospace; font-size: 32px; line-height: 38px; {{ payLook }}">{{ final }}</span></div></div>
-<button onClick="{{ next }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">{{ nextText }}</button>
-<button onClick="{{ back }}" style="height: 54px; padding: 0; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px; color: #17111d">난이도 고르기</button>
+<button onClick="{{ next }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px"><span lang="ko">{{ nextText }}</span><span lang="en" class="result-en">{{ nextEnglish }}</span></button>
+<button onClick="{{ back }}" style="height: 54px; padding: 0; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px; color: #17111d"><span lang="ko">난이도 고르기</span><span lang="en" class="result-en">Choose difficulty</span></button>
 </div>
 <img src="{{ boss }}" alt="" style="position: absolute; left: 0; top: 72px; width: 120px; height: 168px; image-rendering: pixelated"></sc-if>
 <sc-if value="{{ title }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; overflow: hidden; background: #181321">
@@ -118,13 +154,51 @@ if (name === 'pass' || name === 'fail') { const g = this.fresh(name === 'pass' ?
 if (name === 'title2') this.save = { best: [7700, 0, 0], clear: [true, false, false], taught: true };
 const g = this.fresh(this.START); g.mode = name === 'help' ? 'help' : name.startsWith('title') ? 'title' : 'idle'; return g;
 }
-componentWillUnmount() { cancelAnimationFrame(this.raf); }
+componentWillUnmount() { cancelAnimationFrame(this.raf); this.stopTip(); }
+prepare(diff) {
+  this.g = this.fresh(diff);
+  this.g.mode = 'ready';
+  this.draw();
+}
+TIP_AUDIO = {
+  cup: 'audio/dish-cup.wav', bowl: 'audio/dish-bowl.wav', plate: 'audio/dish-plate.wav',
+  spoon: 'audio/dish-spoon.wav', chop: 'audio/dish-chop.wav', utensils: 'audio/dish-utensils.wav'
+};
+tipWords(count) {
+  if (!count) return {};
+  const card = (id, en) => ({ ko: this.WORD[id], en, src: this.IMG[id], hear: () => this.hearTip(id) });
+  return {
+    words: [card('cup', 'Cup'), card('bowl', 'Bowl'), card('plate', 'Plate')].slice(0, count),
+    utensils: count === 4,
+    tools: [card('spoon', 'Spoon'), card('chop', 'Chopsticks')],
+    hearUtensils: () => this.hearTip('utensils')
+  };
+}
+stopTip() {
+  this.tipClip?.pause();
+  this.tipClip = null;
+  this.tipFailed = false;
+}
+hearTip(id) {
+  this.stopTip();
+  const clip = this.tipClip = new Audio(this.TIP_AUDIO[id]);
+  clip.play().catch(() => {
+    if (clip !== this.tipClip) return;
+    this.tipFailed = true;
+    this.draw();
+  });
+  this.draw();
+}
 draw() { this.setState({ tick: this.state.tick + 1 }); }
 begin(diff) {
 this.host?.dispatchEvent(new Event('dish-start'));
 cancelAnimationFrame(this.raf);
-this.g = this.fresh(diff); this.last = 0;
+this.g = this.fresh(diff);
 this.cue('boss-0');
+this.runShift();
+}
+runShift() {
+this.last = 0;
 const loop = (now) => { const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0; this.last = now; this.step(dt); this.draw(); if (this.g.mode === 'play') this.raf = requestAnimationFrame(loop); };
 this.raf = requestAnimationFrame(loop);
 }
@@ -220,16 +294,44 @@ steps: this.PHASE.map((p, i) => ({ look: 'background: ' + (i <= ph ? ['#84d5a0',
 boss: this.IMG[g.mode === 'done' ? (pass ? 'pleased' : 'furious') : ph === 3 ? 'furious' : ph === 0 ? 'pleased' : 'waiting'],
 line, hasLine: live && !!line, voice: g.voice ? g.voice.text : '', hasVoice: !!g.voice, voiceAt: g.voice ? (() => { const b = lay.sinks[d.n][g.voice.n]; return px({ left: b.l + 6, top: b.t + 48, width: b.w - 12, 'font-size': b.w > 150 ? 20 : 16, 'line-height': b.w > 150 ? 26 : 22 }); })() : '',
 bg: this.IMG[d.n === 4 ? 'bgA4' : 'bgA2'], drops, shade, falling: live,
-idle: g.mode === 'idle', done: g.mode === 'done', rush: ph === 3 && live, items, sinks, fly, pops, stacks,
-level: d.ko, title: g.mode === 'title', help: g.mode === 'help', helpButton: g.next == null ? 'Got it' : '영업 시작', passLine: won(this.PASS), heroSrc: this.IMG.hero, bowl: this.IMG.bowl, plate: this.IMG.plate, cup: this.IMG.cup, lock: this.IMG.lock, shards: this.IMG.shards,
+ready: g.mode === 'ready' || g.mode === 'idle', done: g.mode === 'done', rush: ph === 3 && live, items, sinks, fly, pops, stacks,
+level: d.ko, title: g.mode === 'title', help: g.mode === 'help', helpButton: 'Got it', passLine: won(this.PASS), heroSrc: this.IMG.hero, bowl: this.IMG.bowl, plate: this.IMG.plate, cup: this.IMG.cup, lock: this.IMG.lock, shards: this.IMG.shards,
 levels: this.LEVELS.map((x, i) => { const open = i === 0 || this.save.clear[i - 1]; return { ...x, n: i + 1, ko: this.DIFF[i].ko, open, shut: !open, clear: this.save.clear[i], fresh: !this.save.clear[i], best: this.save.best[i] ? won(this.save.best[i]) : '—',
 look: 'background: ' + (open ? '#eee5bf' : '#b9b3a6'), note: this.DIFF[i - 1] ? 'Clear ' + this.DIFF[i - 1].ko : '', name: this.DIFF[i].ko + ' ' + x.en + (open ? '' : ', locked'),
-pick: () => { if (!open) return; if (this.save.taught) this.begin(i); else { this.g.mode = 'help'; this.g.next = i; this.draw(); } } }; }),
-howTo: () => { this.g.mode = 'help'; this.g.next = null; this.draw(); },
-gotIt: () => { this.save.taught = true; if (this.g.next == null) { this.g.mode = 'title'; this.draw(); } else this.begin(this.g.next); },
-start: () => this.begin(g.diff),
+pick: () => { if (open) this.prepare(i); } }; }),
+howTo: () => { g.mode = 'help'; this.draw(); },
+gotIt: () => { this.save.taught = true; g.mode = 'title'; this.draw(); },
+rate: '+' + won(this.EARN), seconds: this.LONG, capacity: this.CAP,
+play: () => this.begin(g.diff),
+tip: g.mode === 'tip',
+openTip: () => { g.mode = 'tip'; this.draw(); },
+closeTip: () => { this.stopTip(); g.mode = 'ready'; this.draw(); },
+tipMessage: this.tipFailed ? 'Audio unavailable. Tap again to retry.' : 'Tap a card to hear the Korean.',
+...this.tipWords(g.mode === 'tip' ? d.n : 0),
+paused: g.mode === 'pause',
+pause: () => {
+  if (g.mode !== 'play') return;
+  cancelAnimationFrame(this.raf);
+  g.mode = 'pause';
+  this.host?.dispatchEvent(new Event('dish-pause'));
+  this.draw();
+},
+resume: () => {
+  if (g.mode !== 'pause') return;
+  g.mode = 'play';
+  this.host?.dispatchEvent(new Event('dish-resume'));
+  this.runShift();
+  this.draw();
+},
+quit: () => {
+  if (g.mode !== 'pause') return;
+  this.host?.dispatchEvent(new CustomEvent('dish-finish', { detail: { pay: 0, progress: this.save } }));
+  this.g = this.scene('title');
+  this.draw();
+},
 heading: pass ? '퇴근!' : '다시 해 볼까?', titleEn: pass ? 'Shift complete' : 'Below the ₩7,000 pass line', final: won(g.pay), acc: Math.round(g.ok / Math.max(1, g.ok + g.miss) * 100) + '%', miss: g.miss + '개', empties: g.empties + '번', earned: '+' + won(g.empties * this.EARN), fines: '-' + won(g.fined), payLook: 'color: ' + (pass ? '#2c6b50' : '#a8321f'),
-nextText: pass && g.diff < 2 ? this.DIFF[g.diff + 1].ko + ' 시작' : '다시 하기', next: () => { const n = pass && g.diff < 2 ? g.diff + 1 : g.diff; this.begin(n); },
+nextText: pass && g.diff < 2 ? this.DIFF[g.diff + 1].ko + ' 시작' : '다시 하기',
+    nextEnglish: pass && g.diff < 2 ? 'Start ' + this.LEVELS[g.diff + 1].en : 'Play again', next: () => { const n = pass && g.diff < 2 ? g.diff + 1 : g.diff; if (n === g.diff) this.begin(n); else this.prepare(n); },
 back: () => { cancelAnimationFrame(this.raf); this.g = this.scene('title'); this.draw(); } };
 }
 }
