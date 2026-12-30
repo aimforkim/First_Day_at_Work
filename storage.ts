@@ -3,8 +3,9 @@ import { readWallet, type Wallet } from './game/wallet.ts'
 
 const key = 'first-day.v1'
 export interface DishProgress { best: number[]; clear: boolean[]; taught: boolean }
-export interface Save { wallet: Wallet; dishes: DishProgress; scores: number[]; played: number; best: number; taught: boolean; missed: Missed }
-const empty = (): Save => ({wallet:readWallet(), dishes:readDishes(), scores:levels.map(()=>0), played:0, best:0, taught:false, missed:{}})
+export interface KitchenProgress { best: number[]; clear: boolean[]; hints: string[] }
+export interface Save { wallet: Wallet; kitchen: KitchenProgress; dishes: DishProgress; scores: number[]; played: number; best: number; taught: boolean; missed: Missed }
+const empty = (): Save => ({wallet:readWallet(), kitchen:readKitchen(), dishes:readDishes(), scores:levels.map(()=>0), played:0, best:0, taught:false, missed:{}})
 const count = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : 0
 
 function readDishes(raw?: Partial<DishProgress>): DishProgress {
@@ -15,12 +16,18 @@ function readDishes(raw?: Partial<DishProgress>): DishProgress {
   }
 }
 
+export function readKitchen(raw?: Partial<KitchenProgress>): KitchenProgress {
+  const { best, clear } = readDishes(raw)
+  const hints = ['one', 'pair', 'chain'].filter(hint => Array.isArray(raw?.hints) && raw.hints.includes(hint))
+  return { best, clear, hints }
+}
+
 export function load(): Save {
   try {
     const raw = JSON.parse(localStorage.getItem(key) ?? '{}')
     const missed: Missed = {}
     for (const {id} of phrases) if (raw.missed?.[id] === 0 || raw.missed?.[id] === 1) missed[id] = raw.missed[id]
-    return {wallet:readWallet(raw.wallet), dishes:readDishes(raw.dishes), scores:levels.map((_,i)=>count(raw.scores?.[i])), played:count(raw.played), best:count(raw.best), taught:raw.taught === true, missed}
+    return {wallet:readWallet(raw.wallet), kitchen:readKitchen(raw.kitchen), dishes:readDishes(raw.dishes), scores:levels.map((_,i)=>count(raw.scores?.[i])), played:count(raw.played), best:count(raw.best), taught:raw.taught === true, missed}
   } catch { return empty() }
 }
 export function save(data: Save) {

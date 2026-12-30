@@ -9,7 +9,7 @@ import { help } from './ui/help.ts'
 import { paused } from './ui/paused.ts'
 import { results } from './ui/results.ts'
 import { home, workplaces } from './ui/home.ts'
-import { dishwashing } from './ui/dishwashing.ts'
+import { restaurantJob } from './ui/restaurant.ts'
 import { creditPay } from './game/wallet.ts'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
@@ -71,11 +71,11 @@ function showHome() {
 }
 function showJobs(restaurantOpen=false) {
   openHub()
-  workplaces(stage,profile,showHome,showDishes,showTitle,storeOpen,restaurantOpen)
+  workplaces(stage,profile,showHome,showRestaurantJob,showTitle,storeOpen,restaurantOpen)
 }
-function showDishes() {
+function showRestaurantJob(job: 'dish' | 'kitchen') {
   openHub()
-  dishwashing(stage,profile,()=>showJobs(true),showHome)
+  restaurantJob(stage,profile,job,()=>showJobs(true),showHome)
 }
 function showTitle() {
   screen = 'title'
@@ -246,5 +246,5 @@ function background() {
 document.addEventListener('visibilitychange',()=>{if (document.hidden) background()})
 window.addEventListener('pagehide',background)
 // Keep previously shared playtest links as shortcuts to the level selector.
-if (new URLSearchParams(location.search).get('preview')==='dish-sounds') showDishes()
+if (new URLSearchParams(location.search).get('preview')==='dish-sounds') showRestaurantJob('dish')
 else showHome()

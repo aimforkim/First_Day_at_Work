@@ -31,7 +31,7 @@ npm run dev -- --host 0.0.0.0
 
 Open Vite's Local address on the computer or its Network address on a phone connected to the same Wi-Fi. Play in portrait.
 
-Start at Home with ₩32,100. Tap a bill to pay it. Due dates are informational. Choose **Go to work → Restaurant → Dishwashing → Beginner** to earn more. Tap the matching sink, then swipe up when it fills. Only completed shifts credit the wallet.
+Start at Home with ₩32,100. Tap a bill to pay it. Due dates are informational. Choose **Go to work → Restaurant → Dishwashing → Beginner** to earn more. Tap the matching sink, then swipe up when it fills. Dishwashing pays at the end of a completed shift. Clear 설거지 고급 to unlock **식당 Lv. 2 → 주방**. Kitchen dishes pay into the wallet as soon as they are finished, even if you leave the shift early. Tap a kitchen Tip card to hear its Korean pronunciation.
 
 Dishwashing starts music, effects and Korean voices by default on all three difficulties. Use device volume to adjust playback. The boss speaks at the start and every 15 seconds during the shift. Emptying a full sink plays the player's “나갑니다!” line. Music and effects soften during speech. The files in `public/dish-sfx/` include the recorded boss lines, a Supertonic 3 player voice, and music and effects generated with Sound.
 
