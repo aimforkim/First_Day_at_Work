@@ -17,6 +17,10 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
   .counter-customer{transform:translate(var(--approach-x,0px),var(--approach-y,0px)) scale(var(--approach-scale,1))}
 }
 .result-en{display:block;font:15px/18px GalmuriS,monospace}
+.listen-row{display:grid;flex:none;height:42px;grid-template-columns:1fr 1fr;gap:6px}
+.listen-row button{padding:0;cursor:pointer;touch-action:manipulation;border:3px solid #17111d;border-radius:0;background:#eee5bf;color:#17111d;box-shadow:inset 3px 3px #fff4d5,inset -3px -3px #b6aa81;font:18px/22px GalmuriB,monospace;white-space:nowrap}
+.listen-row span{color:#665c46;font:16px/22px GalmuriS,monospace}
+.listen-row button:active{background:#ffdf80;box-shadow:inset 3px 3px #c17a29}
 </style>
 </head>
 <body>
@@ -39,6 +43,10 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 <button aria-label="포장 Take out" onPointerDown="{{ togo.down }}" onClick="{{ togo.key }}" style="padding: 0; border: 3px solid #17111d; border-radius: 0; cursor: pointer; touch-action: manipulation; color: #17111d; box-sizing: border-box; {{ togo.look }}; display: flex; align-items: center; justify-content: center; gap: 9px; font-family: GalmuriS, monospace; font-size: 16px"><img src="art/smallbag.png" alt="" style="width: 39px; height: 42px; image-rendering: pixelated"><span style="text-align: left; line-height: 18px"><span style="display: block; font-family: GalmuriB, monospace; font-size: 20px; line-height: 24px">포장</span>Take out</span></button></div></sc-if><div style="flex: 1; min-height: 66px; {{ payLook }}; display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
 <button aria-label="현금 Cash" onPointerDown="{{ cash.down }}" onClick="{{ cash.key }}" style="padding: 0; border: 3px solid #17111d; border-radius: 0; cursor: pointer; touch-action: manipulation; color: #17111d; box-sizing: border-box; background: #84d5a0; box-shadow: inset 3px 3px #c9f0d5, inset -3px -4px #4f937a; display: flex; align-items: center; justify-content: center; gap: 9px; font-family: GalmuriS, monospace; font-size: 16px"><img src="art/cash.png" alt="" style="width: 60px; height: 39px; image-rendering: pixelated"><span style="text-align: left; line-height: 18px"><span style="display: block; font-family: GalmuriB, monospace; font-size: 23px; line-height: 28px">현금</span>Cash</span></button>
 <button aria-label="카드 Card" onPointerDown="{{ card.down }}" onClick="{{ card.key }}" style="padding: 0; border: 3px solid #17111d; border-radius: 0; cursor: pointer; touch-action: manipulation; color: #17111d; box-sizing: border-box; background: #8ec8fa; box-shadow: inset 3px 3px #d3ebff, inset -3px -4px #3f74b5; display: flex; align-items: center; justify-content: center; gap: 9px; font-family: GalmuriS, monospace; font-size: 16px"><img src="art/card.png" alt="" style="width: 54px; height: 39px; image-rendering: pixelated"><span style="text-align: left; line-height: 18px"><span style="display: block; font-family: GalmuriB, monospace; font-size: 23px; line-height: 28px">카드</span>Card</span></button></div>
+<div class="listen-row">
+<button type="button" onClick="{{ repeat }}">Repeat <span>1.0×</span></button>
+<button type="button" onClick="{{ slow }}">Slow <span>0.75×</span></button>
+</div>
 </div></div><sc-if value="{{ pop }}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; left: 0; width: 390px; text-align: center; pointer-events: none; {{ popAt }}"><span style="display: inline-block; padding: 4px 12px; background: #17111d; font-family: GalmuriB, monospace; font-size: 22px; line-height: 28px; {{ popLook }}">{{ pop }}</span></div></sc-if></sc-if>
 <sc-if value="{{ title }}" hint-placeholder-val="{{ true }}"><img src="art/title.png" alt="The main character smiling behind the counter" style="position: absolute; left: 0; top: 0; width: 390px; height: 393px; image-rendering: pixelated"><div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 69px; background: repeating-linear-gradient(90deg, #cf3f33 0 39px, #fff4d5 39px 78px); border-bottom: 6px solid #17111d; box-sizing: border-box"></div>
 <h1 style="position: absolute; left: 18px; top: 33px; width: 354px; height: 123px; box-sizing: border-box; margin: 0; padding: 17px 4px 0; text-align: center; white-space: nowrap; font-weight: 400; color: #fff2cf; background: #a8321f; border: 6px solid #17111d; box-shadow: inset 0 0 0 3px #ff9b7d, inset 0 0 0 9px #a8321f, inset 0 0 0 12px #ffce63, 6px 6px rgba(28,21,37,0.72); font-family: GalmuriB, monospace; font-size: 40px; line-height: 50px; text-shadow: 3px 3px #5c170d">분식 주문 받기<span style="display: block; font-family: GalmuriS, monospace; font-size: 18px; line-height: 24px; letter-spacing: 4px; color: #ffdf80">TAKING ORDERS</span></h1><div lang="ko" style="position: absolute; left: 228px; top: 168px; width: 156px; height: 42px; box-sizing: border-box; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; text-align: center; white-space: nowrap; font-family: GalmuriB, monospace; font-size: 18px; line-height: 36px">주문하시겠어요?<span aria-hidden="true" style="position: absolute; left: 12px; bottom: -15px; width: 9px; height: 12px; background: #17111d"></span></div><div style="position: absolute; left: 0; top: 393px; width: 390px; height: 451px; box-sizing: border-box; padding: 18px 18px 0; background: #181321; border-top: 6px solid #100d18; display: flex; flex-direction: column; gap: 12px">
@@ -129,6 +137,7 @@ SHARE = 0.2; // the player keeps 20% of each order
 constructor(props) {
   super(props); this.state = { tick: 0 };
   this.host = window.frameElement?.matches?.('[data-orders-progress]') ? window.frameElement : null; // the main game
+  this.audioUrls = JSON.parse(this.host?.dataset.orderAudio ?? "{}");
   this.solo = !!window.ORDERS_SOLO; // the page on its own: remember progress in this browser
   this.save = { best: [0, 0, 0], clear: [false, false, false], hints: [] };
   try { const raw = this.host ? this.host.dataset.ordersProgress : this.solo ? localStorage.getItem('first-day.orders-v1') : null; if (raw) Object.assign(this.save, JSON.parse(raw)); } catch (_) { /* start fresh */ }
@@ -138,6 +147,7 @@ constructor(props) {
 scene(name, lv) {
   const g = this.fresh(lv), two = lv === 2; g.hold = true;
   g.order = { items: two ? [['gimbap', 4], ['ramyeon', 2]] : lv ? [['ramyeon', 3]] : [['gimbap', 2]], out: lv === 1 || two, card: true };
+  g.order.voice = this.speakerFor(g.order.items);
   const o = g.order, knows = (...h) => { this.save.hints = h; };
   if (name === 'title' || name === 'help' || name === 'ready' || name === 'tip') g.mode = name;
   if (name === 'title-open') { g.mode = 'title'; this.save.best = [8, 6, 0]; this.save.clear = [true, true, false]; }
@@ -159,17 +169,230 @@ scene(name, lv) {
 go(mode) { cancelAnimationFrame(this.raf); this.raf = 0; this.g.mode = mode; this.draw(); }
 begin(lv) { cancelAnimationFrame(this.raf); this.raf = 0; this.g = this.fresh(lv); this.unlock(); this.tell('start'); this.speak(this.lines().join(' ')); this.wake(); this.draw(); }
 finish() { this.go('done'); this.end(); }
-end() { this.hush(); this.keep(); this.tell('finish', { pay: this.g.earned, progress: this.save }); }
+end() { if(this.music){this.music.pause();this.music.currentTime=0;} this.hush(); this.keep(); this.tell('finish', { pay: this.g.earned, progress: this.save }); }
 keep() { try { if (this.solo && !this.host) localStorage.setItem('first-day.orders-v1', JSON.stringify(this.save)); } catch (_) { /* play on */ } }
 tell(name, detail) { this.host?.dispatchEvent(new CustomEvent('orders-' + name, { detail })); }
 // ---- sound ----
-// No audio yet. Fill these four in: the rest of the game already calls them at the right moments.
-unlock() {} // on Play and Resume: browsers only allow sound after a tap
-speak(text) {} // the customer says this Korean line. A new line replaces the one still playing
-hush() {} // stop talking: pause and the end of a shift
-sfx(name) {} // 'tap', 'enter', 'wrong', 'paid'
+scripts = {
+  "A": [
+    "떡볶이 일인분 주세요.",
+    "김밥 한 줄 주세요.",
+    "라면 한 그릇 주세요.",
+    "떡볶이 일인분이랑",
+    "김밥 한 줄이랑",
+    "라면 한 그릇이랑",
+    "아니요, 떡볶이 일인분이요!",
+    "아니요, 김밥 한 줄이요!",
+    "아니요, 라면 한 그릇이요!",
+    "카드로 할게요.",
+    "아니요, 카드로 할게요!",
+    "떡볶이는 안 시켰어요.",
+    "더 있어요!",
+    "먹고 갈게요.",
+    "포장이요.",
+    "현금으로 할게요.",
+    "아니요, 먹고 갈게요!",
+    "아니요, 포장이요!",
+    "아니요, 현금으로 할게요!",
+    "김밥은 안 시켰어요.",
+    "라면은 안 시켰어요.",
+    "메뉴 먼저요!"
+  ],
+  "B": [
+    "떡볶이 일인분 주세요.",
+    "떡볶이 이인분 주세요.",
+    "떡볶이 삼인분 주세요.",
+    "떡볶이 사인분 주세요.",
+    "김밥 한 줄 주세요.",
+    "김밥 두 줄 주세요.",
+    "김밥 세 줄 주세요.",
+    "김밥 네 줄 주세요.",
+    "떡볶이 일인분이랑",
+    "떡볶이 이인분이랑",
+    "떡볶이 삼인분이랑",
+    "떡볶이 사인분이랑",
+    "김밥 한 줄이랑",
+    "김밥 두 줄이랑",
+    "김밥 세 줄이랑",
+    "김밥 네 줄이랑",
+    "아니요, 떡볶이 일인분이요!",
+    "아니요, 떡볶이 이인분이요!",
+    "아니요, 떡볶이 삼인분이요!",
+    "아니요, 떡볶이 사인분이요!",
+    "아니요, 김밥 한 줄이요!",
+    "아니요, 김밥 두 줄이요!",
+    "아니요, 김밥 세 줄이요!",
+    "아니요, 김밥 네 줄이요!",
+    "먹고 갈게요.",
+    "포장이요.",
+    "카드로 할게요.",
+    "현금으로 할게요.",
+    "떡볶이는 안 시켰어요.",
+    "김밥은 안 시켰어요.",
+    "라면은 안 시켰어요.",
+    "아니요, 먹고 갈게요!",
+    "아니요, 포장이요!",
+    "아니요, 카드로 할게요!",
+    "아니요, 현금으로 할게요!",
+    "메뉴 먼저요!",
+    "더 있어요!"
+  ],
+  "C": [
+    "떡볶이 일인분 주세요.",
+    "떡볶이 이인분 주세요.",
+    "떡볶이 삼인분 주세요.",
+    "떡볶이 사인분 주세요.",
+    "라면 한 그릇 주세요.",
+    "라면 두 그릇 주세요.",
+    "라면 세 그릇 주세요.",
+    "라면 네 그릇 주세요.",
+    "떡볶이 일인분이랑",
+    "떡볶이 이인분이랑",
+    "떡볶이 삼인분이랑",
+    "떡볶이 사인분이랑",
+    "라면 한 그릇이랑",
+    "라면 두 그릇이랑",
+    "라면 세 그릇이랑",
+    "라면 네 그릇이랑",
+    "아니요, 떡볶이 일인분이요!",
+    "아니요, 떡볶이 이인분이요!",
+    "아니요, 떡볶이 삼인분이요!",
+    "아니요, 떡볶이 사인분이요!",
+    "아니요, 라면 한 그릇이요!",
+    "아니요, 라면 두 그릇이요!",
+    "아니요, 라면 세 그릇이요!",
+    "아니요, 라면 네 그릇이요!",
+    "먹고 갈게요.",
+    "포장이요.",
+    "카드로 할게요.",
+    "현금으로 할게요.",
+    "떡볶이는 안 시켰어요.",
+    "김밥은 안 시켰어요.",
+    "라면은 안 시켰어요.",
+    "아니요, 먹고 갈게요!",
+    "아니요, 포장이요!",
+    "아니요, 카드로 할게요!",
+    "아니요, 현금으로 할게요!",
+    "메뉴 먼저요!",
+    "더 있어요!"
+  ],
+  "D": [
+    "김밥 한 줄 주세요.",
+    "김밥 두 줄 주세요.",
+    "김밥 세 줄 주세요.",
+    "김밥 네 줄 주세요.",
+    "라면 한 그릇 주세요.",
+    "라면 두 그릇 주세요.",
+    "라면 세 그릇 주세요.",
+    "라면 네 그릇 주세요.",
+    "김밥 한 줄이랑",
+    "김밥 두 줄이랑",
+    "김밥 세 줄이랑",
+    "김밥 네 줄이랑",
+    "라면 한 그릇이랑",
+    "라면 두 그릇이랑",
+    "라면 세 그릇이랑",
+    "라면 네 그릇이랑",
+    "아니요, 김밥 한 줄이요!",
+    "아니요, 김밥 두 줄이요!",
+    "아니요, 김밥 세 줄이요!",
+    "아니요, 김밥 네 줄이요!",
+    "아니요, 라면 한 그릇이요!",
+    "아니요, 라면 두 그릇이요!",
+    "아니요, 라면 세 그릇이요!",
+    "아니요, 라면 네 그릇이요!",
+    "먹고 갈게요.",
+    "포장이요.",
+    "카드로 할게요.",
+    "현금으로 할게요.",
+    "떡볶이는 안 시켰어요.",
+    "김밥은 안 시켰어요.",
+    "라면은 안 시켰어요.",
+    "아니요, 먹고 갈게요!",
+    "아니요, 포장이요!",
+    "아니요, 카드로 할게요!",
+    "아니요, 현금으로 할게요!",
+    "메뉴 먼저요!",
+    "더 있어요!"
+  ]
+};
+async loadClip(path) {
+  if (!this.buffers.has(path)) {
+    const clip = fetch(this.audioUrls[path] ?? path)
+      .then(response => response.arrayBuffer())
+      .then(data => this.ac.decodeAudioData(data))
+      .catch(() => { this.buffers.delete(path); return null; });
+    this.buffers.set(path, clip);
+  }
+  return this.buffers.get(path);
+}
+unlock() {
+ if(!this.ac){this.ac=new AudioContext();this.buffers=new Map()}
+ this.ac.resume();
+ if(!this.music){
+   this.music=new Audio('sfx/quick-orders.mp3');
+   this.music.loop=true;
+   this.music.preservesPitch=true;
+   this.music.defaultPlaybackRate=this.music.playbackRate=1;
+   const gain=this.ac.createGain();gain.gain.value=.18;
+   this.ac.createMediaElementSource(this.music).connect(gain).connect(this.ac.destination);
+   this.syncMusic=()=>{
+     if(document.hidden||this.g.mode!=='play') this.music.pause();
+     else this.music.play().catch(()=>{});
+   };
+   document.addEventListener('visibilitychange',this.syncMusic);
+   this.fxClips={};
+   for(const k of ['tap','enter','wrong','paid','queue']){
+     this.fxClips[k] = this.loadClip('sfx/' + k + '.wav');
+   }
+ }
+ this.syncMusic();
+}
+segments(text,voice) {
+ const script=this.scripts[voice], result=[];
+ while(text) {
+   const i=script.findIndex(l=>text.startsWith(l));
+   if(i<0) throw Error(text);
+   result.push('audio/'+voice+'/'+(i+1)+'.wav');
+   text=text.slice(script[i].length).trim();
+ }
+ return result;
+}
+replay(rate) {
+ if(this.g.mode!=='play')return;
+ this.ac?.resume();
+ this.speak(this.g.talk?.a || this.lines().join(' '),rate);
+}
+async speak(text,rate) {
+ if (!this.ac) return;
+ this.hush();
+ const token=this.token;
+ const urls=this.segments(text,this.g.order.voice).map(url=>rate===.75?url.replace('audio/','slow/'):url);
+ const clips = await Promise.all(urls.map(url => this.loadClip(url)));
+ if (token !== this.token || clips.includes(null)) return;
+ let at=rate?this.ac.currentTime+.01:this.ac.currentTime+(text.startsWith('아니요')?.22:this.g.placed?.14:this.g.served?.24:.01);
+ clips.forEach((clip,i)=>{
+   if(i && i===clips.length-1 && this.g.lv>0)at+=.2;
+   const src=this.ac.createBufferSource();src.buffer=clip;src.connect(this.ac.destination);
+   src.start(at);this.sources.push(src);at+=clip.duration;
+ });
+}
+hush() {
+ this.token={};
+ for(const s of this.sources||[])s.stop();
+ this.sources=[];
+}
+async sfx(name) {
+ const g=this.g;
+ const buffer=await this.fxClips?.[name];
+ if(!buffer||g!==this.g||g.mode!=='play'||document.hidden)return;
+ const src=this.ac.createBufferSource();src.buffer=buffer;
+ const level=this.ac.createGain();level.gain.value=name === 'paid' ? 1 : name === 'queue' ? .48 : .7;
+ src.connect(level).connect(this.ac.destination);
+ src.start();
+} // 'tap', 'enter', 'wrong', 'paid'
 learn(h) { if (!this.save.hints.includes(h)) this.save.hints.push(h); }
-componentWillUnmount() { cancelAnimationFrame(this.raf); this.hush(); }
+componentWillUnmount() { cancelAnimationFrame(this.raf); this.hush(); this.music?.pause(); document.removeEventListener('visibilitychange',this.syncMusic);this.ac?.close(); }
 draw() { this.setState({ tick: this.state.tick + 1 }); }
 fresh(lv) { const g = { mode: 'play', lv, left: this.LEVELS[lv].seconds, t: 0, wait: 0, served: 0, earned: 0, wrong: 0, missed: new Map(), heard: new Set(), line: [], who: 3, next: 4, done: [], entry: { id: null, n: null }, bad: false, placed: false, talk: null, pop: null }; g.order = this.newOrder(lv); return g; }
 newOrder(lv, g) {
@@ -180,7 +403,13 @@ newOrder(lv, g) {
   const fresh = mixed.filter(id => !heard.has(id)), due = fresh.length && fresh.length >= this.BY - (g ? g.served : 0);
   const ids = due ? [...fresh, ...mixed.filter(id => heard.has(id))] : mixed, many = L.foods > 1 && Math.random() < .6 ? 2 : 1;
   let items; do items = ids.slice(0, many).map(id => [id, 1 + Math.floor(Math.random() * 4)]); while (this.orderKey(items) === last);
-  return { items, out: L.place && Math.random() < .5, card: Math.random() < .5 };
+  return { items, voice: this.speakerFor(items, g?.order.voice), out: L.place && Math.random() < .5, card: Math.random() < .5 };
+}
+speakerFor(items, previous) {
+  const voices = Object.keys(this.scripts).filter(voice => items.every(([id, n]) =>
+    this.scripts[voice].includes(this.MENU[id].ko + ' ' + this.MENU[id].say[n] + ' 주세요.')));
+  const choices = voices.length > 1 ? voices.filter(v => v !== previous) : voices;
+  return choices[Math.floor(Math.random() * choices.length)];
 }
 orderKey(items) { return items.map(i => i.join('')).sort().join(); }
 someone() { this.g.next = this.g.next % 5 + 1; return this.g.next; }
@@ -193,7 +422,7 @@ step(dt) {
   const g = this.g, was = g.wait; if (g.mode !== 'play') return; g.t += dt; g.left = Math.max(0, g.left - dt); g.wait += dt;
   // People only start lining up when this order takes too long.
   const due = w => w < this.FIRST ? 0 : 1 + Math.floor((w - this.FIRST) / this.EVERY);
-  if (due(g.wait) > due(was) && g.line.length < this.MAX) g.line.push(this.someone());
+  if (due(g.wait) > due(was) && g.line.length < this.MAX) {g.line.push(this.someone());this.sfx('queue');}
   if (g.talk && g.t > g.talk.till) g.talk = null;
   if (g.pop && g.t > g.pop.till) g.pop = null;
   if (!g.left) { g.mode = 'done'; this.end(); }
@@ -271,8 +500,9 @@ renderVals() {
     time: Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), timeLook: 'color: ' + (s <= 15 && g.mode === 'play' ? '#ff9b7d' : '#eee5bf'),
     count: g.served + (ok ? '' : '/' + this.GOAL), pips: Array.from({ length: this.GOAL }, (_, i) => ({ look: 'background: ' + (i < g.served ? '#84d5a0' : '#3b344d') })), pay: won(g.earned),
     inShift: g.mode !== 'title' && g.mode !== 'help', title: g.mode === 'title' || g.mode === 'help', help: g.mode === 'help', ready: g.mode === 'ready', tip: g.mode === 'tip', paused: g.mode === 'pause', done: g.mode === 'done',
-    hint, hasPlace: V.place, midLook: 'height: ' + (V.place ? 303 : 369) + 'px', enterLook: e.id && e.n && !g.bad ? 'background: #ffce63; color: #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -4px #c17a29' : 'background: #30395e; color: #ffffff; box-shadow: inset 3px 3px #6475a3, inset -3px -4px #1d213b',
-    pause: () => { if (g.mode === 'play') { this.hush(); this.go('pause'); } }, resume: () => { g.mode = 'play'; this.unlock(); this.speak(this.lines().join(' ')); this.wake(); this.draw(); }, quit: () => this.finish(),
+    hint, hasPlace: V.place, midLook: 'height: ' + (V.place ? 255 : 321) + 'px', enterLook: e.id && e.n && !g.bad ? 'background: #ffce63; color: #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -4px #c17a29' : 'background: #30395e; color: #ffffff; box-shadow: inset 3px 3px #6475a3, inset -3px -4px #1d213b',
+    repeat: () => this.replay(1), slow: () => this.replay(.75),
+    pause: () => { if (g.mode === 'play') { this.music?.pause();this.hush(); this.go('pause'); } }, resume: () => { g.mode = 'play'; this.unlock(); this.speak(this.lines().join(' ')); this.wake(); this.draw(); }, quit: () => this.finish(),
     level: V.ko, seconds: V.seconds, about: V.about, play: () => this.begin(g.lv), openTip: () => { g.from = g.mode; this.go('tip'); }, closeTip: () => this.go(g.from ?? 'ready'), howTo: () => this.go('help'), closeHelp: () => this.go('title'),
     back: () => { this.g = this.fresh(g.lv); this.go('title'); },
     tipAt: 'top: ' + [84, 48, 12][g.lv] + 'px', heads3: ids.map(id => ({ ko: M[id].ko })),

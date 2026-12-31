@@ -32,7 +32,7 @@ Prices are placeholders: 떡볶이 ₩5,000, 김밥 ₩4,000, 라면 ₩4,500.
 
 ## Audio
 
-There is no sound yet. In `index.html`, look for `---- sound ----`: `unlock`, `speak`, `hush` and `sfx` are empty, and the game already calls them. `speak` receives the Korean line the customer is saying.
+Each customer keeps one voice throughout the order. The scripts in index.html list the lines in file order, starting at 1.wav for each speaker. Replace matching files in both audio/ (Repeat, 1.0×) and slow/ (Slow, 0.75×). Music and effects live in sfx/.
 
 ## Saving and connecting
 

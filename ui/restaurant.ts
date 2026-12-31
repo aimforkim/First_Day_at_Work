@@ -10,9 +10,15 @@ import { readService, save, type Save, type DishProgress, type ServiceProgress }
 import { money } from './shift.ts'
 
 const assets = import.meta.glob(['../dishwashing-design/art/*.png', '../orders-design/art/*.png', '../kitchen-design/art/*.png',
-  '../dishwashing-design/audio/*.wav',
+  '../dishwashing-design/audio/*.wav', '../orders-design/sfx/*.mp3',
   '../kitchen-design/audio/*.wav', '../kitchen-design/sfx/*.{wav,mp3}', '../fonts/*.woff2'],
   { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+
+const orderClips = import.meta.glob('../orders-design/{audio/*,slow/*,sfx}/*.wav',
+  { eager: true, query: '?url', import: 'default' })
+const orderAudio = JSON.stringify(Object.fromEntries(
+  Object.entries(orderClips).map(([path, url]) => [path.slice('../orders-design/'.length), url])
+))
 
 function embed(template: string, folder: string, renderer: string) {
   return template
@@ -95,5 +101,6 @@ export function restaurantJob(root: HTMLElement, profile: Save, job: RestaurantJ
   }
   root.querySelector<HTMLButtonElement>('.jobs')!.onclick = () => leave(jobs)
   root.querySelector<HTMLButtonElement>('.home-link')!.onclick = () => leave(home)
+  if (job === 'orders') frame.dataset.orderAudio = orderAudio
   frame.srcdoc = documents[job]
 }
