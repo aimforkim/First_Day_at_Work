@@ -105,6 +105,7 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 <h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 35px; line-height: 42px">Paused</h2>
 <div>Finished dishes are already paid.</div>
 <button onClick="{{ resume }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px">Resume</button>
+<button onClick="{{ openTip }}" style="height: 57px; padding: 0; background: #ffdf80; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #c17a29; font-family: GalmuriB, monospace; font-size: 22px">Tip</button>
 <button onClick="{{ quit }}" style="height: 54px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px">End shift</button>
 </div></sc-if>
 
@@ -458,7 +459,7 @@ renderVals() {
     washing: work('wash').flatMap(f => lay(f)), running: work('wash').length > 0,
     chopping: chopFx ? lay(chopFx, chopFx.p > .6) : [], knifeAt: chopFx && chopFx.p < .7 ? px({ left: 70, top: 18 + (still ? 0 : Math.floor(chopFx.p * 12) % 2 * 24) }) : px({ left: 129, top: 27 }),
     arrows: playing && hint && full ? [[195, 162], [100, 321], [260, 321]].map(([x, y]) => ({ at: px({ left: x, top: y + nod }) })) : [],
-    chef: I[face], line: g.mode === 'ready' || g.mode === 'tip' ? '준비됐어?' : o.ko, hint: playing ? hint : '',
+    chef: I[face], line: g.mode === 'ready' || (g.mode === 'tip' && g.tipFrom !== 'pause') ? '준비됐어?' : o.ko, hint: playing ? hint : '',
     steps: playing && total > 1 ? done + '/' + total : '', stepsLook: 'background: ' + (done ? '#84d5a0' : '#efb849'),
     foods: L.foods.map(f => { const x = st[f], on = s.picked.has(f); return { ...press(() => this.pick(f)), name: K.FOOD[f].tray, src: I[(x.chop ? 'cut-' : '') + f], gone: x.add, wet: x.wash && !x.add, fade: x.add ? 'opacity: 0.28' : '',
       look: 'width: ' + wide + 'px; ' + (wide === 90 ? 'letter-spacing: ' + (f === 'pa' ? '-1.7px; ' : '-1px; ') : '') + (x.add ? 'background: #5d6684; color: #e6eaf7; box-shadow: inset 3px 3px #3b344d' : on ? 'background: #ffdf80; color: #17111d; box-shadow: inset 0 0 0 3px #fff4d5, 0 0 0 3px #ffdf80' : 'background: #d5dcf5; color: #17111d; box-shadow: inset 3px 3px #8f97b3, inset -3px -3px #ffffff') }; }),
@@ -466,7 +467,7 @@ renderVals() {
     pops: g.fx.filter(f => f.kind === 'pop').map(f => ({ text: f.text, at: px({ left: (f.tone === 'good' ? 195 : Math.max(96, Math.min(294, f.x))) - 165, top: f.y - 18 - (still ? 0 : Math.round(f.p * 10) * 3) }), tone: f.tone === 'coin' ? 'color: #efb849; font-size: 27px; line-height: 33px' : f.tone ? 'color: #84d5a0; font-size: 22px' : 'color: #ff9b7d' })),
     repeat: () => { if (this.live()) { this.unlock(); this.speak(); } }, slow: () => { if (this.live()) { this.unlock(); this.speak(.75); } },
     pause: () => { if (playing) this.go('pause'); }, resume: () => { g.mode = 'play'; this.unlock(); this.speak(); this.wake(); this.draw(); }, quit: () => { this.go('pause'); this.finish(); this.draw(); },
-    level: L.ko, seconds: L.seconds, rate: won(L.pay), play: () => this.begin(g.level), howTo: () => this.go('help'), closeHelp: () => this.go('title'), openTip: () => this.go('tip'), closeTip: () => this.go('ready'),
+    level: L.ko, seconds: L.seconds, rate: won(L.pay), play: () => this.begin(g.level), howTo: () => this.go('help'), closeHelp: () => this.go('title'), openTip: () => { g.tipFrom = g.mode; this.go('tip'); }, closeTip: () => this.go(g.tipFrom ?? 'ready'),
     back: () => { this.g = this.scene('title', g.level); this.go('title'); },
     tipMessage: this.tipFailed ? 'Audio unavailable. Tap again to retry.' : 'Tap a card to hear the Korean.',
     tipAt: px({ top: [96, 60, 24][g.level] }),

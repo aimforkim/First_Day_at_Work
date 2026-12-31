@@ -9,6 +9,48 @@ const Orders = new Function('DCLogic', 'window', source + '\nreturn Component')(
   class { props = {} }, {}
 )
 
+test('Intermediate unlocks Night shift on payment five, including on saved games', () => {
+  const restaurant = readFileSync(new URL('../ui/restaurant.ts', root), 'utf8')
+  const rules = restaurant.split('export function unlockRequirement')[1].split('const titles')[0]
+  const gate = new Function('profile', 'job', rules.slice(rules.indexOf('{')))
+  const game = new Orders()
+  game.g = game.fresh(1)
+  game.speak = () => {}
+  for (let i = 0; i < 5; i++) {
+    assert.ok(gate({ orders: game.save }, 'bonus'))
+    game.g.done = game.g.order.items
+    game.g.placed = true
+    game.pay(game.g.order.card)
+  }
+  assert.equal(gate({ orders: structuredClone(game.save) }, 'bonus'), '')
+  assert.equal(game.save.clear[2], false)
+})
+
+test('Night shift doubles order pay without changing normal best scores or clears', () => {
+  const frameElement = { matches: () => true, dataset: { night: 'night.png', ghost: 'ghost.png' } }
+  const Night = new Function('DCLogic', 'window', source + '\nreturn Component')(
+    class { props = {} }, { frameElement }
+  )
+  const game = new Night()
+  assert.equal(game.g.mode, 'ready')
+  assert.equal(game.g.left, 60)
+  assert.equal(game.renderVals().share, 40)
+  assert.equal(new Orders().renderVals().share, 20)
+  game.speak = game.tell = () => {}
+  game.g.mode = 'play'
+  let expected = 0
+  for (let i = 0; i < 5; i++) {
+    game.g.done = game.g.order.items
+    expected += game.total() * 0.4
+    game.g.placed = true
+    game.pay(game.g.order.card)
+  }
+  assert.equal(game.g.earned, expected)
+  assert.deepEqual(game.save.best, [0, 0, 0])
+  assert.deepEqual(game.save.clear, [false, false, false])
+  assert.equal(game.renderVals().nextEnglish, 'Play again')
+})
+
 test('every order has a single speaker covering all quantities, corrections and payment', () => {
   const game = new Orders()
   const ids = Object.keys(game.MENU)
@@ -81,4 +123,27 @@ test('replay uses the current line without changing the order or timer', () => {
   game.replay(1)
   const order = game.lines().join(' ')
   assert.deepEqual(calls, [[order, 1], [order, .75], ['더 있어요!', .75]])
+})
+
+test('each Tip food, quantity and phrase plays a distinct clip before play and while paused', () => {
+  const game = new Orders()
+  game.draw = () => {}
+  for (const level of [0, 1, 2]) {
+    for (const mode of ['ready', 'pause']) {
+      game.g = game.fresh(level)
+      game.g.mode = 'tip'
+      game.g.from = mode
+      const clips = new Set<string>()
+      game.hearTip = (path: string) => {
+        assert.equal(readFileSync(new URL(path, root)).toString('ascii', 8, 12), 'WAVE', path)
+        clips.add(path)
+      }
+      const view = game.renderVals()
+      for (const food of view.tipFoods) food.hear()
+      for (const row of view.counts) for (const word of row.words) word.hear()
+      for (const phrase of view.phrases) phrase.hear()
+      assert.equal(clips.size, 17 + 2 * level)
+      assert.equal(game.g.mode, 'tip')
+    }
+  }
 })

@@ -66,6 +66,8 @@ dialog.bill-dialog{display:none;width:min(390px,90vw);color:var(--ink)}
 .job:disabled{background:#cbc4b1}
 .job:disabled .badge{background:#b7b4ae}
 .job.bonus{border:3px dashed #8f83c9;color:#d9d3f7;background:#2a2150}
+.job.bonus:enabled{background:#5a3fa0;border:3px solid #17111d;color:white;box-shadow:inset 3px 3px #9a80e0,inset -3px -3px #35236b}
+.job.bonus:enabled b{background:#ffdf80;color:var(--ink)}
 .bonus b{color:#ffdf80}
 .bonus b img{display:block;margin:auto}
 .dish-shell{width:min(100%,430px);height:100%;display:grid;grid-template-rows:auto 1fr}

@@ -102,6 +102,7 @@ export function workplaces(root: HTMLElement, profile: Save, back:()=>void, play
       </ol>`
       return
     }
+    const bonusLocked = !!unlockRequirement(profile, 'bonus')
     list.innerHTML=`<h2><span lang="ko">식당</span> Restaurant</h2>
       ${jobs.map(([job,ko,en],i)=>{
         const requirement = unlockRequirement(profile, job)
@@ -110,11 +111,11 @@ export function workplaces(root: HTMLElement, profile: Save, back:()=>void, play
         <span><strong lang="ko">${ko}</strong>${en}</span>
         <b>${requirement || 'Play'}</b>
       </button>`}).join('')}
-      <div class="job bonus"><img src="${ghost}" alt="" width="42">
-        <span><strong>Bonus: ???</strong>Clear all 3 jobs</span>
-        <b><img src="${lock}" width="20" alt="Locked">2x pay</b></div>`
+      <button class="job key bonus" ${bonusLocked ? 'disabled' : ''}><img src="${ghost}" alt="" width="42">
+        <span><strong>${bonusLocked ? 'Bonus: ???' : '야간 근무'}</strong>${bonusLocked ? 'Clear Snack Orders · Intermediate' : 'Night shift · 2x pay'}</span>
+        <b>${bonusLocked ? '<img src="'+lock+'" width="20" alt="Locked">2x pay' : 'Play'}</b></button>`
     list.querySelectorAll<HTMLButtonElement>('button').forEach((button, i) => {
-      if (!button.disabled) button.onclick = () => play(jobs[i][0])
+      if (!button.disabled) button.onclick = () => play(button.classList.contains('bonus') ? 'bonus' : jobs[i][0])
     })
   }
   cards[0].onclick=()=>showJobs(cards[0].getAttribute('aria-expanded')!=='true')

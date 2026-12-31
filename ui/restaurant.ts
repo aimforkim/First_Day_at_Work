@@ -1,3 +1,5 @@
+import night from '../homepage-design/art/night.png'
+import ghost from '../homepage-design/art/ghost.png'
 import { attachSounds } from './dishwashing.ts'
 import dishTemplate from '../dishwashing-design/index.html?raw'
 import dishRenderer from '../dishwashing-design/screen.js?raw'
@@ -33,8 +35,9 @@ const documents = {
   orders: embed(ordersTemplate, 'orders-design', ordersRenderer)
 }
 
-export type RestaurantJob = keyof typeof documents
+export type RestaurantJob = keyof typeof documents | 'bonus'
 export function unlockRequirement(profile: Save, job: RestaurantJob) {
+  if (job === 'bonus' && !profile.orders.clear[1]) return 'Clear 주문 받기 중급'
   if (job === 'kitchen' && !profile.dishes.clear[2]) return 'Clear 설거지 고급'
   if (job === 'orders' && !profile.kitchen.clear[2]) return 'Clear 주방 고급'
   return ''
@@ -46,17 +49,24 @@ const exitPrompts = {
   orders: 'Leave this shift? You keep your share of every paid order.'
 }
 
-export function restaurantJob(root: HTMLElement, profile: Save, job: RestaurantJob, jobs: () => void, home: () => void) {
-  if (unlockRequirement(profile, job)) { jobs(); return }
+export function restaurantJob(root: HTMLElement, profile: Save, requested: RestaurantJob, jobs: () => void, home: () => void) {
+  if (unlockRequirement(profile, requested)) { jobs(); return }
+  const bonus = requested === 'bonus'
+  const job = requested === 'bonus' ? 'orders' : requested
 
   root.innerHTML = `<section class="dish-shell">
     <header><div class="hub-bar"><button class="key primary jobs">← Restaurant</button>
       <strong role="status" aria-label="Wallet">${money(profile.wallet.balance)}</strong>
       <button class="key primary home-link">Home</button>
     </div></header>
-    <iframe title="${titles[job]}"></iframe>
+    <iframe title="${bonus ? '야간 근무 · Night shift' : titles[job]}"></iframe>
   </section>`
   const frame = root.querySelector('iframe')!
+  if (bonus) {
+    frame.dataset.night = night
+    frame.dataset.ghost = ghost
+    frame.addEventListener('orders-back', jobs)
+  }
   const sounds = job === 'dish' ? attachSounds(frame) : undefined
   const balance = root.querySelector('strong')!
   let active = false
@@ -75,13 +85,13 @@ export function restaurantJob(root: HTMLElement, profile: Save, job: RestaurantJ
       if (!Number.isSafeInteger(earned) || earned <= credited) return
       creditPay(profile.wallet, earned - credited)
       credited = earned
-      profile[job] = readService(job, progress)
+      if (!bonus) profile[job] = readService(job, progress)
       persist()
     })
     frame.addEventListener(job + '-finish', event => {
       if (!active || !frame.isConnected) return
       active = false
-      profile[job] = readService(job, (event as CustomEvent<{ progress: ServiceProgress }>).detail.progress)
+      if (!bonus) profile[job] = readService(job, (event as CustomEvent<{ progress: ServiceProgress }>).detail.progress)
       persist()
     })
   } else {
