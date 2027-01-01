@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>야간 알바: 식당 마감</title>
+<style>
+@font-face{font-family:GalmuriB;src:url('../fonts/Galmuri11-Bold.woff2') format('woff2')}
+@font-face{font-family:GalmuriS;src:url('../fonts/Galmuri7.woff2') format('woff2')}
+html,body{margin:0;height:100%;overflow:hidden;background:#181321}
+#screen{position:absolute;left:50%;top:50%;width:390px;height:844px}
+a{color:#5a3fa0}a:hover{color:#35236b}
+.nb{padding:0;border:3px solid #17111d;border-radius:0;cursor:pointer;touch-action:manipulation;font-family:GalmuriB,monospace}
+.nb:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
+.go{background:#5a3fa0;color:#fff;box-shadow:inset 3px 3px #9a80e0,inset -3px -3px #35236b}
+.pl{background:#eee5bf;color:#17111d;box-shadow:inset 3px 3px #fff4d5,inset -3px -3px #b6aa81}
+.card{position:absolute;left:24px;width:342px;box-sizing:border-box;padding:18px;background:#eee5bf;border:3px solid #17111d;box-shadow:inset 3px 3px #fff4d5,inset -3px -3px #b6aa81;text-align:center;display:flex;flex-direction:column;gap:12px}
+.px{image-rendering:pixelated;display:block}
+.result-en{display:block;font:16px/19px GalmuriS,monospace;color:#514664}
+.payout{border-block:3px dashed #8f825d;padding:9px 4px;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:6px}
+.payout strong{font:18px/20px GalmuriB,monospace}
+.payout b{text-align:right;font:20px GalmuriB,monospace}
+.payout b:last-child{font-size:30px;color:#2c6b50}
+.cleaned{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:6px}
+.cleaned>span{background:#fff4d5;padding:3px;font:17px/20px GalmuriB,monospace}
+night-scene{display:block;position:relative;border:3px solid #17111d;overflow:hidden}
+night-scene .px{width:100%;height:auto}
+night-scene canvas.px{position:absolute;inset:0;image-rendering:auto}
+@media(prefers-reduced-motion:reduce){night-scene canvas.px{display:none}}
+</style>
+</head>
+<body>
+<main id="screen"></main>
+<template id="view">
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #17111d; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; user-select: none; -webkit-user-select: none">
+
+<div onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" style="position: absolute; left: 0; top: 72px; width: 390px; height: 772px; overflow: hidden; touch-action: none">
+<img class="px" src="art/hall.png" alt="" draggable="false" style="position: absolute; left: 0; top: 0; width: 390px; height: 774px">
+<sc-for list="{{ items }}" as="i" hint-placeholder-count="9"><button aria-label="{{ i.label }}" onClick="{{ i.tap }}" style="position: absolute; padding: 0; border: 0; background: none; cursor: pointer; left: {{ i.x }}px; top: {{ i.y }}px; width: {{ i.w }}px; height: {{ i.h }}px; transform: {{ i.nudge }}"><img class="px" src="{{ i.src }}" alt="" draggable="false" style="width: 100%; height: 100%"></button></sc-for>
+<sc-if value="{{ ghostLow }}" hint-placeholder-val="{{ false }}"><img class="px" src="art/ghost.png" alt="귀신" draggable="false" style="position: absolute; left: {{ gx }}px; top: {{ gy }}px; width: {{ gw }}px; height: {{ gh }}px"></sc-if>
+<div style="position: absolute; inset: 0; pointer-events: none; background: {{ dark }}"></div>
+<sc-if value="{{ ghostHigh }}" hint-placeholder-val="{{ false }}"><img class="px" src="art/ghost.png" alt="다가오는 귀신" draggable="false" style="position: absolute; left: {{ gx }}px; top: {{ gy }}px; width: {{ gw }}px; height: {{ gh }}px; opacity: {{ go }}"></sc-if>
+<sc-if value="{{ burst }}" hint-placeholder-val="{{ false }}"><img class="px" src="art/burst.png" alt="소금" style="position: absolute; left: {{ bx }}px; top: {{ by }}px; width: 240px; height: 240px; pointer-events: none"></sc-if>
+<sc-if value="{{ finger }}" hint-placeholder-val="{{ false }}"><img class="px" src="art/hand.png" alt="플레이어의 손가락" style="position: absolute; left: {{ fx }}px; top: {{ fy }}px; width: 108px; height: 144px; pointer-events: none"></sc-if>
+<sc-if value="{{ pop }}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; left: 0; right: 0; top: 45px; text-align: center; pointer-events: none"><span style="display: inline-block; padding: 5px 12px; background: #17111d; color: #84d5a0; font-family: GalmuriB, monospace; font-size: 21px; line-height: 26px">{{ pop }}<span style="display: block; color: #ffffff; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px">{{ popEn }}</span></span></div></sc-if>
+<sc-if value="{{ boss }}" hint-placeholder-val="{{ false }}"><div class="card" style="top: 6px; left: 15px; width: 360px; padding: 12px; gap: 3px"><span style="color: #7b3f12">사장님</span><span style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 28px">마감하고 퇴근해!</span><span>Close up, then go home!</span></div></sc-if>
+<sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; right: 0; top: 45px; text-align: center; pointer-events: none"><span style="display: inline-block; padding: 6px 12px; background: #17111d; color: #ffdf80; font-family: GalmuriB, monospace; font-size: 19px; line-height: 24px">{{ hint }}<span style="display: block; color: #ffffff; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px">{{ hintEn }}</span></span></div></sc-if>
+<sc-if value="{{ list }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; min-height: 63px; padding: 4px; background: #eee5bf; border-top: 3px solid #17111d; box-shadow: inset 0 3px #fff4d5; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px; pointer-events: none"><sc-for list="{{ todo }}" as="t" hint-placeholder-count="3"><span style="padding: 1px 6px; border: 2px solid #17111d; font-family: GalmuriB, monospace; font-size: 17px; line-height: 21px; {{ t.look }}">{{ t.ko }}</span></sc-for></div></sc-if>
+</div>
+
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 72px; box-sizing: border-box; padding: 8px 14px 0; background: #140f1e; color: #c3c8d8; display: grid; grid-template-columns: 128px minmax(0, 1fr) 110px">
+<div style="display: flex; gap: 10px"><button aria-label="일시정지 Pause" onClick="{{ pause }}" style="position: relative; flex: none; width: 45px; height: 45px; margin-top: 3px; padding: 0; border: 0; cursor: pointer; background: #ffcb51; box-shadow: inset 3px 3px #ffe798, inset -3px -4px #c17a29"><span style="position: absolute; left: 13px; top: 11px; width: 6px; height: 21px; background: #222847"></span><span style="position: absolute; left: 25px; top: 11px; width: 6px; height: 21px; background: #222847"></span></button><div>TIME<div style="font-family: GalmuriB, monospace; font-size: 27px; line-height: 32px; color: {{ timeColor }}">{{ time }}</div></div></div>
+<div style="text-align: center"><div style="font-family: GalmuriB, monospace; font-size: 21px; line-height: 30px; color: #eee5bf">{{ phase }}</div><div aria-hidden="true" style="display: flex; gap: 3px; width: 108px; margin: 6px auto 0"><sc-for list="{{ pips }}" as="p" hint-placeholder-count="3"><span style="flex: 1; height: 9px; background: {{ p.c }}"></span></sc-for></div></div>
+<div style="text-align: right"><sc-if value="{{ showSalt }}" hint-placeholder-val="{{ false }}">소금 SALT<div style="display: flex; justify-content: flex-end; gap: 6px; margin-top: 3px"><sc-for list="{{ salts }}" as="s" hint-placeholder-count="3"><img class="px" src="art/salt.png" alt="" style="width: 28px; height: 36px; opacity: {{ s.o }}"></sc-for></div></sc-if><sc-if value="{{ showCount }}" hint-placeholder-val="{{ false }}">정리 TIDY<div style="font-family: GalmuriB, monospace; font-size: 27px; line-height: 32px; color: #84d5a0">{{ count }}</div></sc-if></div>
+</div>
+
+<sc-if value="{{ veil }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; inset: 0; background: rgba(20,14,36,0.8)"></div></sc-if>
+
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}"><div class="card" style="top: 50%; transform: translateY(-50%)">
+<div><h1 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 36px; line-height: 42px">식당 마감</h1><span style="color: #5a3fa0">야간 알바 · Night shift</span></div>
+<night-scene>
+<img class="px" src="art/night.png" alt="밤의 식당 주위에 떠 있는 작은 귀신들">
+<canvas class="px" width="118" height="72" aria-hidden="true"></canvas>
+</night-scene>
+<div style="display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 8px 12px; align-items: center; text-align: left; font-family: GalmuriB, monospace; font-size: 18px; line-height: 22px">
+<span aria-hidden="true" style="width: 36px; height: 36px; margin: auto; border-radius: 50%; background: #ffdf80; border: 3px solid #17111d"></span><span>드래그해서 귀신 찾기<br><span style="font: 16px/20px GalmuriS, monospace">Drag to find the ghost</span></span>
+<img class="px" src="art/salt.png" alt="" style="width: 33px; height: 42px; margin: auto"><span>탭해서 소금 던지기<br><span style="font: 16px/20px GalmuriS, monospace">Tap it to throw salt</span></span>
+<img class="px" src="art/chair.png" alt="" style="width: 30px; height: 45px; margin: auto"><span>탭해서 정리하기<br><span style="font: 16px/20px GalmuriS, monospace">Tap things to clean up</span></span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ levels }}" as="l" hint-placeholder-count="3"><button class="nb" aria-pressed="{{ l.on }}" onClick="{{ l.pick }}" style="height: 51px; font-size: 20px; color: #17111d; {{ l.look }}">{{ l.ko }}</button></sc-for></div>
+<div style="border-top: 3px dashed #8f825d; padding-top: 10px; font-family: GalmuriB, monospace; font-size: 19px; line-height: 24px">성공하면 급여 <span style="color: #5a3fa0">2배</span><br><span style="font: 16px/20px GalmuriS, monospace">{{ reward }} · Double pay on success</span></div>
+<button class="nb go" onClick="{{ play }}" style="height: 66px; font-size: 26px">Play</button>
+<sc-if value="{{ receipt }}"><div style="color:#5a3fa0">단서 · 3:33 AM 편의점 영수증</div></sc-if>
+</div></sc-if>
+
+<sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}"><div class="card" style="top: 285px"><h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 35px; line-height: 42px">Paused</h2><button class="nb go" onClick="{{ resume }}" style="height: 66px; font-size: 24px">Resume</button><button class="nb pl" onClick="{{ home }}" style="height: 54px; font-size: 20px">End shift</button></div></sc-if>
+
+<sc-if value="{{ won }}" hint-placeholder-val="{{ false }}"><div class="card" style="top: 50%; transform: translateY(-50%); gap: 9px; padding: 14px; max-height: 820px; overflow-y: auto">
+<div><h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 40px; line-height: 48px">퇴근!</h2>Night shift complete!</div>
+<div class="payout">
+<strong>일반 급여<span class="result-en" lang="en">Base pay</span></strong><b>{{ base }}</b>
+<strong>야간 알바<span class="result-en" lang="en">Night shift</span></strong><b style="color:#5a3fa0">× 2</b>
+<strong>오늘 급여<span class="result-en" lang="en">Today’s pay</span></strong><b>{{ reward }}</b>
+</div>
+<div style="display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px;background:#2a2150;border:3px solid #17111d;color:white">
+<img class="px" src="art/clue.png" alt="이상한 영수증 · Mysterious receipt" style="width:66px;height:auto">
+<div><div style="color:#ffdf80;font:20px/24px GalmuriB,monospace">{{ clueTitle }}</div>
+<div lang="en" style="color:#ffdf80;margin-bottom:6px">{{ clueTitleEn }}</div>
+오전 3:33에 찍힌<br>편의점 영수증
+<div lang="en" style="color:#d9d3f7">Convenience store receipt<br>from 3:33 AM</div></div>
+</div>
+<div><span style="font:18px/23px GalmuriB,monospace">오늘 정리한 물건</span>
+<span class="result-en" lang="en">What you tidied up today</span>
+<div class="cleaned"><sc-for list="{{ words }}" as="w" hint-placeholder-count="3"><span>{{ w.ko }}<span class="result-en" lang="en">{{ w.en }}</span></span></sc-for></div></div>
+<button class="nb go" onClick="{{ home }}" style="height: 63px; font-size: 24px">식당으로<span style="display: block; font: 16px/18px GalmuriS, monospace">Restaurant</span></button>
+<button class="nb pl" onClick="{{ play }}" style="height: 51px; font-size: 20px">다시 하기 Replay</button>
+</div></sc-if>
+
+<sc-if value="{{ lost }}" hint-placeholder-val="{{ false }}"><img class="px" src="art/ghost.png" alt="웃는 귀신 · Smiling ghost" style="position: absolute; left: 132px; top: 126px; width: 126px; height: 144px"><div class="card" style="top: 261px">
+<h2 style="margin: 0; font-family: GalmuriB, monospace; font-weight: 400; font-size: 34px; line-height: 40px">다시 해 볼까?<span class="result-en" lang="en" style="font-size:19px;line-height:26px">Want to try again?</span></h2>
+<div style="font-family: GalmuriB, monospace; font-size: 21px; line-height: 28px; color: #a8321f">{{ why }}<span style="display: block; color: #17111d; font: 16px/20px GalmuriS, monospace">{{ whyEn }}</span></div>
+<div style="border-top: 3px dashed #8f825d; border-bottom: 3px dashed #8f825d; padding: 12px 0; line-height: 24px">받은 급여는 그대로예요.<br>You keep what you earned.</div>
+<button class="nb go" onClick="{{ play }}" style="height: 63px; font-size: 24px">다시 하기<span style="display: block; font: 16px/18px GalmuriS, monospace">Try again</span></button>
+<button class="nb pl" onClick="{{ home }}" style="height: 51px; font-size: 20px">식당으로 Restaurant</button>
+</div></sc-if>
+</div>
+</template>
+<script src="screen.js"></script>
+<script>
+{
+// Animate only the three ghosts in the original 118 × 72 title artwork.
+customElements.define('night-scene', class extends HTMLElement {
+  connectedCallback() {
+    this.motion = matchMedia('(prefers-reduced-motion: reduce)');
+    this.sync = () => {
+      cancelAnimationFrame(this.frame);
+      if (!this.motion.matches) this.frame = requestAnimationFrame(now => this.start(now));
+    };
+    this.motion.addEventListener('change', this.sync);
+    this.sync();
+  }
+  disconnectedCallback() {
+    cancelAnimationFrame(this.frame);
+    this.motion.removeEventListener('change', this.sync);
+  }
+  start(startTime) {
+    const art = this.querySelector('img');
+    if (!art.complete) { art.addEventListener('load', () => { if (this.isConnected) this.sync(); }, {once:true}); return; }
+    if (!art.naturalWidth) return;
+    // Keep pixel edges sharp, but move in eighths of an artwork pixel.
+    const scale = 8;
+    const canvas = this.querySelector('canvas');
+    canvas.width = art.naturalWidth * scale;
+    canvas.height = art.naturalHeight * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.imageSmoothingEnabled = false;
+    const fill = (color, ...box) => { ctx.fillStyle = color; ctx.fillRect(...box); };
+    // Copy only the opaque sprite runs, leaving the skyline and window behind.
+    function ghost(sx, sy, dx, dy, blink, windowGhost = false) {
+      const x = sx + Math.round(dx * scale) / scale, y = sy + Math.round(dy * scale) / scale;
+      function strip(left, top, width, height) {
+        ctx.drawImage(art, sx + left, sy + top, width, height, x + left, y + top, width, height);
+      }
+      ctx.save();
+      if (windowGhost) {
+        ctx.beginPath(); ctx.rect(38, 43, 27, 11); ctx.clip();
+      }
+      strip(4, 0, 6, 1);
+      strip(2, 1, 10, 1);
+      strip(1, 2, 12, 2);
+      strip(0, 4, 14, windowGhost ? 7 : 11);
+      if (!windowGhost) for (const toe of [1, 4, 8, 11]) strip(toe, 15, 2, 1);
+      if (blink) {
+        for (const eye of [3, 9]) {
+          fill(sx === 94 ? '#ffe3f0' : '#eef0ff', x + eye, y + 5, 2, 2);
+          fill('#17111d', x + eye, y + 6, 2, 1);
+        }
+      }
+      ctx.restore();
+    }
+    // A short rebound at the bottom and a longer float near the top.
+    const bounce = phase => {
+      const angle = 2 * Math.PI * phase;
+      return 3.25 * Math.cos(angle) + 0.62 * Math.cos(2 * angle);
+    };
+    const ease = value => {
+      const u = Math.max(0, Math.min(1, value));
+      return u * u * (3 - 2 * u);
+    };
+    const draw = now => {
+      this.frame = requestAnimationFrame(draw);
+      const t = (now - startTime) / 1000;
+      ctx.drawImage(art, 0, 0);
+      // Restore the background under each sprite.
+      fill('#2a2150', 10, 38, 14, 4);
+      fill('#15112a', 10, 40, 3, 14);
+      fill('#3a2a63', 13, 42, 11, 12);
+      fill('#15112a', 14, 48, 10, 6);
+      fill('#2a2150', 94, 40, 14, 2);
+      fill('#3a2a63', 94, 42, 14, 14);
+      fill('#15112a', 98, 48, 10, 8);
+      fill('#8df0c0', 39, 43, 14, 11);
+      const wave = period => Math.sin(2 * Math.PI * t / period);
+      ghost(10, 38, 1.25 * wave(4.5), bounce(t / 1.85 + .2), (t + 1) % 4.3 < .15);
+      ghost(94, 40, -1.3 * wave(5.3), bounce(t / 2.1 + .62), (t + 3) % 4.9 < .15);
+      // Ease into hiding, pop up, then settle with a small second bounce.
+      const beat = t % 7;
+      const dip = ease((beat - 2.8) / .85) - ease((beat - 4.35) / .72);
+      const settle = ease((beat - 5.07) / .23) - ease((beat - 5.3) / .36);
+      ghost(39, 43, 3 - 3 * Math.cos(2 * Math.PI * beat / 7), 10 * dip + 1.4 * settle,
+        beat > 1.25 && beat < 1.4, true);
+    };
+    draw(startTime);
+  }
+});
+
+// Options in the address, used by screens.html: scene, level, finger, offset, warm, checklist, near.
+const query = new URLSearchParams(window.frameElement?.hasAttribute("data-base-pay") ? "" : location.search), props = {};
+for (const [key, value] of query) props[key] = ['scene', 'level'].includes(key) ? value : value === '1';
+const LV = [
+  { ko: '초급', d: 390 * .35, hunt: 12, near: 4, salt: 3, n: 3, tidy: 12, tint: '#84d5a0' },
+  { ko: '중급', d: 390 * .28, hunt: 10, near: 3, salt: 3, n: 5, tidy: 10, tint: '#8ec8fa' },
+  { ko: '고급', d: 390 * .22, hunt: 8, near: 2, salt: 2, n: 7, tidy: 8, tint: '#ffce63' }];
+// id, ko, en, done, normal [x,y,w,h,src], messy [x,y,w,h,src], at 1x
+const IT = [
+  ['menu', '메뉴판', 'menu board', '메뉴판을 걸었어요', [50, 34, 38, 26, 'art/menu.png'], [47, 34, 46, 40, 'art/menu-x.png']],
+  ['trash', '쓰레기통', 'trash can', '쓰레기통을 세웠어요', [8, 104, 20, 26, 'art/trash.png'], [2, 112, 46, 24, 'art/trash-x.png']],
+  ['broom', '빗자루', 'broom', '빗자루를 세웠어요', [76, 80, 14, 46, 'art/broom.png'], [66, 128, 46, 14, 'art/broom-x.png']],
+  ['water', '물통', 'water jug', '물통을 세웠어요', [40, 128, 14, 20, 'art/water.png'], [36, 134, 30, 17, 'art/water-x.png']],
+  ['chair', '의자', 'chair', '의자를 세웠어요', [8, 152, 20, 30, 'art/chair.png'], [2, 164, 30, 20, 'art/chair-x.png']],
+  ['chair2', '의자', 'chair', '의자를 세웠어요', [102, 156, 20, 30, 'art/chair.png'], [96, 160, 30, 20, 'art/chair-x.png']],
+  ['spoons', '수저통', 'spoon holder', '수저통을 세웠어요', [64, 185, 14, 20, 'art/spoons.png'], [60, 190, 34, 18, 'art/spoons-x.png']],
+  ['sauce', '소스통', 'sauce bottle', '소스통을 세웠어요', [106, 187, 10, 18, 'art/sauce.png'], [95, 195, 30, 13, 'art/sauce-x.png']],
+  ['chair3', '의자', 'chair', '의자를 세웠어요', [28, 200, 20, 30, 'art/chair.png'], [18, 212, 30, 20, 'art/chair-x.png']]];
+const SPOTS = [[72, 246], [60, 390], [177, 516], [330, 280], [285, 690], [66, 720], [210, 225]];
+const pick = (a, n) => [...a].map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).slice(0, n).map(v => v[1]);
+class NightAudio {
+  constructor() {
+    this.sources = new Map();
+    this.files = {};
+    const paths = {
+      lights: 'sfx/Lights.wav', music: 'sfx/Midnight.wav', found: 'sfx/Found.wav',
+      ghost: 'sfx/Ghost.wav', salt: 'sfx/Salt.wav', poof: 'sfx/Poof.wav',
+      tidy: 'sfx/Tidy.wav', win: 'sfx/Win.wav', fail: 'sfx/Fail.wav'
+    };
+    for (const [name, path] of Object.entries(paths)) {
+      this.files[name] = fetch(path).then(r => r.arrayBuffer()).catch(() => null);
+    }
+  }
+  start() {
+    this.stopAll();
+    if (!this.ctx) {
+      const context = new AudioContext();
+      this.ctx = context;
+      for (const [name, bytes] of Object.entries(this.files)) {
+        this.files[name] = bytes.then(data => data && context.decodeAudioData(data)).catch(() => null);
+      }
+    }
+    this.resume();
+    this.play('music', .36);
+  }
+  async play(name, volume = 1, delay = 0, rate = 1) {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state === 'closed') return;
+    this.stop(name);
+    const node = ctx.createBufferSource();
+    this.sources.set(name, node);
+    const buffer = await this.files[name];
+    if (this.sources.get(name) !== node || !buffer) return;
+    const gain = ctx.createGain();
+    gain.gain.value = volume;
+    node.buffer = buffer;
+    node.loop = name === 'music';
+    node.playbackRate.value = rate;
+    node.connect(gain).connect(ctx.destination);
+    node.onended = () => {
+      if (this.sources.get(name) === node) this.sources.delete(name);
+    };
+    node.start(ctx.currentTime + delay);
+  }
+  stop(name) {
+    const node = this.sources.get(name);
+    this.sources.delete(name);
+    if (node?.buffer) node.stop();
+  }
+  stopAll() { for (const name of this.sources.keys()) this.stop(name); }
+  pause() { this.ctx?.suspend().catch(() => {}); }
+  resume() { this.ctx?.resume().catch(() => {}); }
+  close() {
+    this.stopAll();
+    this.ctx?.close().catch(() => {});
+    this.ctx = null;
+  }
+}
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.host = window.frameElement?.hasAttribute('data-base-pay') ? window.frameElement : null;
+    this.base = Number(this.host?.dataset.basePay ?? 10700);
+    this.receipt = this.host?.dataset.receipt === 'true';
+    if (!props.scene && window.AudioContext) {
+      this.audio = new NightAudio();
+      this.host?.addEventListener('bonus-leave', () => this.componentWillUnmount());
+      window.addEventListener('pagehide', () => this.componentWillUnmount());
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) return;
+      this.pause();
+      if (!this.g.paused) this.audio?.stopAll();
+    });
+    this.lv = Number(props.level ?? 0);
+    this.g = this.fresh('ready');
+    const s = props.scene, g = this.g, L = LV[this.lv];
+    if (s) {
+      g.mode = s; g.spot = [177, 516]; g.light = [177, 500];
+      if (s === 'lights') g.t = 2.4;
+      if (s === 'hunt') { g.t = 6.4; g.light = props.near ? [96, 440] : [168, 512]; }
+      if (s === 'attack') { g.t = L.near * 0.42; g.salt = L.salt - 1; }
+      if (s === 'clean') { g.t = 7.2; g.messy = ['trash', 'broom', 'chair']; g.total = [...g.messy]; if (this.lv === 0) { g.messy = ['trash', 'chair']; g.pop = IT[2]; g.popY = 330; } }
+      if (s === 'won') { g.total = ['trash', 'broom', 'chair']; }
+      if (s === 'lost') { g.why = ['귀신이 먼저 왔어요!', 'The ghost reached you first.']; }
+    }
+    this.state = { n: 0 };
+  }
+  fresh(mode) { return { mode, t: 0, spot: SPOTS[0], light: [195, 390], dwell: 0, salt: LV[this.lv].salt, messy: [], total: [], shake: null }; }
+  draw() { this.setState({ n: this.state.n + 1 }); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); this.audio?.close(); }
+  tell(event, detail) { this.host?.dispatchEvent(new CustomEvent('bonus-' + event, { detail })); }
+  pause() {
+    if (this.props.scene || this.g.paused || ['ready','won','lost'].includes(this.g.mode)) return;
+    this.g.paused = true;
+    this.audio?.pause();
+    this.held = false;
+    cancelAnimationFrame(this.raf);
+    this.draw();
+  }
+  resume() {
+    if (!this.g.paused) return;
+    this.g.paused = false;
+    this.audio?.resume();
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(() => this.loop());
+    this.draw();
+  }
+  finish(won) {
+    const g = this.g;
+    if (g.mode === 'won' || g.mode === 'lost') return;
+    g.mode = won ? 'won' : 'lost';
+    this.audio?.stop('music');
+    this.audio?.stop('ghost');
+    this.audio?.play(won ? 'win' : 'fail', .88, won || !g.salt ? .22 : 0);
+    g.first = won && !this.receipt;
+    if (won) this.receipt = true;
+    this.held = false;
+    cancelAnimationFrame(this.raf);
+    this.tell('finish', { won });
+    this.draw();
+  }
+  begin() {
+    this.held = false;
+    this.audio?.start();
+    this.tell('start');
+    cancelAnimationFrame(this.raf);
+    this.g = this.fresh('lights'); this.g.t = 3; this.g.spot = pick(SPOTS, 1)[0];
+    this.last = performance.now(); this.raf = requestAnimationFrame(() => this.loop()); this.draw();
+  }
+  loop() {
+    const now = performance.now(), g = this.g, L = LV[this.lv], dt = Math.max(0, (now - this.last) / 1000); this.last = now;
+    if (g.paused) return;
+    if (['ready', 'won', 'lost'].includes(g.mode)) return;
+    g.t -= dt;
+    if (g.mode === 'lights' && !g.flickered && g.t <= 1.1) {
+      g.flickered = true;
+      this.audio?.play('lights', .85);
+    }
+    if (g.pop && now > g.popTill) g.pop = null;
+    if (g.mode === 'lights' && g.t <= 0) {
+      g.mode = 'hunt'; g.t = L.hunt;
+    } else if (g.mode === 'hunt') {
+      const remaining = Math.max(0, g.t + dt);
+      g.dwell = this.dist() <= L.d / 2 ? g.dwell + Math.min(dt, remaining) : 0;
+      if (g.dwell >= 0.3 - 1e-9) {
+        this.held = false; g.mode = 'attack'; g.t = L.near;
+        this.audio?.play('found');
+        this.audio?.play('ghost', 1, .2);
+      } else if (g.t <= 0) return this.lose('귀신을 못 찾았어요.', 'You didn’t find the ghost in time.');
+    } else if (g.mode === 'attack' && g.t <= 0) {
+      return this.lose('귀신이 먼저 왔어요!', 'The ghost reached you first.');
+    } else if (g.mode === 'salted' && g.t <= 0) {
+      g.mode = 'clean'; g.t = L.tidy;
+      g.total = pick(IT.map(i => i[0]), L.n);
+      g.messy = [...g.total]; g.burst = null;
+    } else if (g.mode === 'clean' && g.t <= 0) {
+      return this.lose('정리를 다 못 했어요.', 'You ran out of time to tidy up.');
+    }
+    this.draw();
+    if (!['won', 'lost', 'ready'].includes(this.g.mode)) this.raf = requestAnimationFrame(() => this.loop());
+  }
+  lose(ko, en) { this.g.why = [ko, en]; this.finish(false); }
+  dist() { const g = this.g; return Math.hypot(g.light[0] - g.spot[0], g.light[1] - g.spot[1]); }
+  at(e) { const r = e.currentTarget.getBoundingClientRect(), k = 390 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; }
+  aim(e) {
+    const [x, y] = this.at(e);
+    // Bring the beam under the finger at the bottom so every hiding spot is reachable.
+    const lift = (this.props.offset ?? true) ? LV[this.lv].d / 2 + 34 : 0;
+    const beamY = y - lift * Math.min(1, (772 - y) / 180);
+    this.g.light = [Math.max(0, Math.min(390, x)), Math.max(0, Math.min(772, beamY))];
+    if (this.dist() > LV[this.lv].d / 2) this.g.dwell = 0;
+  }
+  ghost() {
+    const g = this.g, L = LV[this.lv];
+    if (g.mode === 'salted') return g.box;
+    if (g.mode !== 'attack') return [g.spot[0] - 21, g.spot[1] - 24, 42, 48];
+    const p = Math.max(0, Math.min(1, 1 - g.t / L.near)), z = 42 + 210 * p * p + 480 * p ** 4, still = matchMedia('(prefers-reduced-motion: reduce)').matches || this.props.scene;
+    const x = g.spot[0] + (195 - g.spot[0]) * p + (still ? 0 : Math.sin(p * 12) * 36 * (1 - p)), y = g.spot[1] + (400 - g.spot[1]) * p;
+    return [x - z / 2, y - z * 0.57, z, z * 1.143];
+  }
+  fix(it) {
+    const g = this.g; if (g.mode !== 'clean' || g.paused || this.props.scene) return;
+    if (g.messy.includes(it[0])) {
+      this.audio?.play('tidy', .9, 0, 1 + .05 * (g.total.length - g.messy.length));
+      g.messy = g.messy.filter(v => v !== it[0]); g.pop = it; g.popY = Math.min(600, it[4][1] * 3 + 40); g.popTill = performance.now() + 900;
+      if (!g.messy.length) return this.finish(true);
+    } else { g.shake = it[0]; setTimeout(() => { if (g.shake === it[0]) g.shake = null; }, 180); }
+    this.draw();
+  }
+  renderVals() {
+    const g = this.g, L = LV[this.lv], m = g.mode, P = this.props, gb = this.ghost(), on = (...a) => a.includes(m);
+    const clean = m === 'clean', seen = m === 'attack' || m === 'salted';
+    let dark = 'none';
+    if (m === 'lights' && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const e = 3 - g.t; dark = (e > 1.9 && e < 2.1) || (e > 2.5 && e < 2.7) || P.scene ? 'rgba(20,14,36,0.62)' : 'none'; }
+    if (m === 'hunt' || seen) {
+      const [x, y] = seen ? [gb[0] + gb[2] / 2, gb[1] + gb[3] / 2] : g.light, r = seen ? Math.max(L.d / 2, gb[2] * 0.78) : L.d / 2;
+      const focused = m === 'hunt' && g.dwell > 0;
+      const near = (P.warm ?? true) && m === 'hunt' && this.dist() < r + 90, rim = focused ? '#ffdf80' : near ? 'rgba(110,205,255,0.62)' : 'rgba(20,14,36,0.72)', w = focused ? 4 + 28 * g.dwell : near ? 12 : 7;
+      dark = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, rgba(255,223,128,0.10) 0 ' + r + 'px, ' + rim + ' ' + r + 'px ' + (r + w) + 'px, #0c0818 ' + (r + w) + 'px)';
+    }
+    const lift = (P.offset ?? true) ? L.d / 2 + 34 : 0, step = on('hunt', 'lights') ? 0 : seen ? 1 : 2, over = on('ready', 'won', 'lost') || g.paused;
+    const seenWords = new Set(), words = IT.filter(i => g.total.includes(i[0]) && !seenWords.has(i[1]) && seenWords.add(i[1])).map(i => ({ ko: i[1], en: i[2] }));
+    const tell = { lights: null, hunt: ['드래그해서 귀신을 찾아요', 'Drag to find the ghost'], attack: ['귀신을 탭하세요!', 'Tap it to throw salt!'], clean: ['달라진 물건을 탭하세요', 'Tap what’s out of place'] }[m];
+    return {
+      base: '₩' + this.base.toLocaleString('en-US'), reward: '₩' + (this.base * 2).toLocaleString('en-US'),
+      clueTitleEn: g.first || P.scene ? 'You found a clue!' : 'Collected clue',
+      receipt: this.receipt, clueTitle: g.first || P.scene ? '단서를 찾았어요!' : '수집한 단서',
+      down: e => { if (P.scene || g.paused) return; if (m === 'hunt') { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} this.held = e.pointerId; this.aim(e); }
+        if (m === 'attack' && g.mode === 'attack') { const [x, y] = this.at(e), b = this.ghost(); g.salt--; g.burst = [x, y]; g.burstTill = performance.now() + 180;
+          this.audio?.play('salt', .9);
+          if (x > b[0] - 12 && x < b[0] + b[2] + 12 && y > b[1] - 12 && y < b[1] + b[3] + 12) {
+            this.audio?.stop('ghost');
+            this.audio?.play('poof', 1, .32);
+            g.box = b; g.mode = 'salted'; g.t = 0.45;
+          }
+          else if (g.salt <= 0) this.lose('소금을 다 썼어요.', 'You ran out of salt.'); } },
+      move: e => { if (this.held === e.pointerId && g.mode === 'hunt' && !g.paused) this.aim(e); }, up: e => { if (this.held === e.pointerId) this.held = false; },
+      items: IT.map(i => { const x = clean && g.messy.includes(i[0]) ? i[5] : i[4]; return { label: i[1] + ' ' + i[2], x: x[0] * 3, y: x[1] * 3, w: x[2] * 3, h: x[3] * 3, src: x[4], nudge: g.shake === i[0] ? 'translateX(4px)' : 'none', tap: () => this.fix(i) }; }),
+      ghostLow: m === 'hunt', ghostHigh: seen, gx: gb[0], gy: gb[1], gw: gb[2], gh: gb[3], go: m === 'salted' ? Math.max(0, g.t / 0.45) : 1, dark,
+      burst: !!g.burst && (m === 'salted' || (seen && performance.now() < g.burstTill)), bx: (g.burst?.[0] ?? 0) - 120, by: (g.burst?.[1] ?? 0) - 120,
+      finger: !!P.finger, fx: g.light[0] - 40, fy: g.light[1] + lift - 6,
+      pop: clean && g.pop ? g.pop[3] : '', popEn: g.pop ? g.pop[2] : '', popY: g.popY ?? 0, boss: m === 'lights' && (g.t > 1.5 || P.scene),
+      hint: tell && !g.paused && !(clean && g.pop) ? tell[0] : '', hintEn: tell?.[1] ?? '',
+      list: clean && (P.checklist ?? true), todo: g.total.map(id => { const d = !g.messy.includes(id); return { ko: IT.find(i => i[0] === id)[1], look: d ? 'background: #84d5a0; color: #17111d; text-decoration: line-through' : 'background: #fff4d5; color: #17111d' }; }),
+      time: over && !g.paused ? '–' : Math.max(0, Math.ceil(g.t)), timeColor: g.t <= 3 && !over && m !== 'lights' ? '#ff9b7d' : '#ffffff',
+      phase: { ready: '식당 마감', lights: '마감 준비', hunt: '귀신 찾기', attack: '소금!', salted: '소금!', clean: '정리하기', won: '퇴근!', lost: '식당 마감' }[m],
+      pips: [0, 1, 2].map(i => ({ c: m === 'won' || i < step && !on('ready', 'lost') ? '#84d5a0' : i === step && !on('ready', 'lost', 'lights') ? '#9a80e0' : '#3a3352' })),
+      showSalt: on('hunt', 'attack', 'salted'), salts: Array.from({ length: L.salt }, (_, i) => ({ o: i < g.salt ? 1 : 0.22 })), showCount: clean, count: g.total.length - g.messy.length + '/' + g.total.length,
+      veil: over, ready: m === 'ready', paused: !!g.paused, won: m === 'won', lost: m === 'lost', why: g.why?.[0] ?? '', whyEn: g.why?.[1] ?? '', words,
+      levels: LV.map((l, i) => ({ ko: l.ko, on: i === this.lv, look: i === this.lv ? 'background: ' + l.tint + '; box-shadow: inset 0 0 0 3px #fff4d5' : 'background: #cfc59c', pick: () => { if (P.scene) return; this.lv = i; this.draw(); } })),
+      play: () => { if (!P.scene) this.begin(); }, home: () => {
+        if (P.scene) return;
+        cancelAnimationFrame(this.raf);
+        this.audio?.stopAll();
+        if (this.host) { this.componentWillUnmount(); return this.tell('back'); }
+        this.g = this.fresh('ready'); this.draw();
+      },
+      pause: () => this.pause(), resume: () => this.resume()
+    };
+  }
+}
+
+start(class extends Component { constructor() { super(props); } });
+}
+</script>
+</body>
+</html>

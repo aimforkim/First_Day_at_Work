@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>식당 마감: 모든 화면</title>
+<style>
+@font-face{font-family:GalmuriB;src:url('../fonts/Galmuri11-Bold.woff2') format('woff2')}
+body{margin:0;padding:24px;background:#d9d6e3;color:#17111d;font:18px/26px GalmuriB,monospace}
+h1,h2{font-weight:400;margin:28px 0 12px}h1{margin-top:0;font-size:32px;line-height:40px}h2{font-size:24px;line-height:32px}
+div{display:flex;flex-wrap:wrap;gap:20px}figure{margin:0}figcaption{margin-bottom:6px}
+iframe{display:block;width:293px;height:633px;border:0}
+</style>
+</head>
+<body>
+<h1>야간 알바: 식당 마감 UX 시안</h1>
+<h2>한 판의 흐름</h2><div><figure><figcaption>시작</figcaption><iframe title="시작" src="index.html"></iframe></figure><figure><figcaption>1 마감 준비</figcaption><iframe title="1 마감 준비" src="index.html?scene=lights"></iframe></figure><figure><figcaption>2 귀신 찾기</figcaption><iframe title="2 귀신 찾기" src="index.html?scene=hunt"></iframe></figure><figure><figcaption>3 소금 던지기</figcaption><iframe title="3 소금 던지기" src="index.html?scene=attack"></iframe></figure><figure><figcaption>4 식당 정리</figcaption><iframe title="4 식당 정리" src="index.html?scene=clean"></iframe></figure><figure><figcaption>성공</figcaption><iframe title="성공" src="index.html?scene=won"></iframe></figure><figure><figcaption>실패</figcaption><iframe title="실패" src="index.html?scene=lost"></iframe></figure></div>
+<h2>비교 1. 손전등 위치</h2><div><figure><figcaption>A안: 빛이 손가락 아래</figcaption><iframe title="A안: 빛이 손가락 아래" src="index.html?scene=hunt&amp;level=2&amp;finger=1&amp;offset=0"></iframe></figure><figure><figcaption>B안: 빛이 손가락 위 (추천)</figcaption><iframe title="B안: 빛이 손가락 위 (추천)" src="index.html?scene=hunt&amp;level=2&amp;finger=1&amp;offset=1"></iframe></figure></div>
+<h2>비교 2. 귀신 찾기 단서</h2><div><figure><figcaption>A안: 단서 없음</figcaption><iframe title="A안: 단서 없음" src="index.html?scene=hunt&amp;level=2&amp;near=1&amp;warm=0"></iframe></figure><figure><figcaption>B안: 가까우면 푸른빛 (추천)</figcaption><iframe title="B안: 가까우면 푸른빛 (추천)" src="index.html?scene=hunt&amp;level=2&amp;near=1&amp;warm=1"></iframe></figure></div>
+<h2>비교 3. 정리 목록</h2><div><figure><figcaption>A안: 숫자만 표시</figcaption><iframe title="A안: 숫자만 표시" src="index.html?scene=clean&amp;checklist=0"></iframe></figure><figure><figcaption>B안: 한국어 메모 (추천)</figcaption><iframe title="B안: 한국어 메모 (추천)" src="index.html?scene=clean&amp;checklist=1"></iframe></figure></div>
+</body>
+</html>

@@ -112,7 +112,7 @@ export function workplaces(root: HTMLElement, profile: Save, back:()=>void, play
         <b>${requirement || 'Play'}</b>
       </button>`}).join('')}
       <button class="job key bonus" ${bonusLocked ? 'disabled' : ''}><img src="${ghost}" alt="" width="42">
-        <span><strong>${bonusLocked ? 'Bonus: ???' : '야간 근무'}</strong>${bonusLocked ? 'Clear Snack Orders · Intermediate' : 'Night shift · 2x pay'}</span>
+        <span><strong>${bonusLocked ? 'Bonus: ???' : '야간 알바 · 식당 마감'}</strong>${bonusLocked ? 'Clear Snack Orders · Intermediate' : 'Closing shift · 2x pay'}</span>
         <b>${bonusLocked ? '<img src="'+lock+'" width="20" alt="Locked">2x pay' : 'Play'}</b></button>`
     list.querySelectorAll<HTMLButtonElement>('button').forEach((button, i) => {
       if (!button.disabled) button.onclick = () => play(button.classList.contains('bonus') ? 'bonus' : jobs[i][0])

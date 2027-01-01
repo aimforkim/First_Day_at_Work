@@ -26,31 +26,6 @@ test('Intermediate unlocks Night shift on payment five, including on saved games
   assert.equal(game.save.clear[2], false)
 })
 
-test('Night shift doubles order pay without changing normal best scores or clears', () => {
-  const frameElement = { matches: () => true, dataset: { night: 'night.png', ghost: 'ghost.png' } }
-  const Night = new Function('DCLogic', 'window', source + '\nreturn Component')(
-    class { props = {} }, { frameElement }
-  )
-  const game = new Night()
-  assert.equal(game.g.mode, 'ready')
-  assert.equal(game.g.left, 60)
-  assert.equal(game.renderVals().share, 40)
-  assert.equal(new Orders().renderVals().share, 20)
-  game.speak = game.tell = () => {}
-  game.g.mode = 'play'
-  let expected = 0
-  for (let i = 0; i < 5; i++) {
-    game.g.done = game.g.order.items
-    expected += game.total() * 0.4
-    game.g.placed = true
-    game.pay(game.g.order.card)
-  }
-  assert.equal(game.g.earned, expected)
-  assert.deepEqual(game.save.best, [0, 0, 0])
-  assert.deepEqual(game.save.clear, [false, false, false])
-  assert.equal(game.renderVals().nextEnglish, 'Play again')
-})
-
 test('every order has a single speaker covering all quantities, corrections and payment', () => {
   const game = new Orders()
   const ids = Object.keys(game.MENU)

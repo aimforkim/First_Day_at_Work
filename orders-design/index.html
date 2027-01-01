@@ -36,10 +36,10 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 <main id="screen"></main>
 <template id="view">
 <div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #17111d; color: #17111d; font-family: GalmuriS, monospace; font-size: 16px; line-height: 20px; user-select: none; -webkit-user-select: none">
-<sc-if value="{{ inShift }}" hint-placeholder-val="{{ false }}"><img src="art/hall3.png" alt="" style="{{ hallLook }}; position: absolute; left: 0; top: 72px; width: 390px; height: 144px; image-rendering: pixelated"><sc-for list="{{ heads }}" as="c" hint-placeholder-count="1"><div style="position: absolute; overflow: hidden; pointer-events: none; {{ c.box }}"><img src="{{ c.src }}" alt="" style="position: absolute; max-width: none; image-rendering: pixelated; {{ c.cut }}"></div></sc-for><div class="counter-customer" style="position: absolute; overflow: hidden; pointer-events: none; {{ face.box }}; {{ approachStyle }}"><img src="{{ face.src }}" alt="" style="position: absolute; max-width: none; image-rendering: pixelated; {{ face.cut }}"></div><div style="position: absolute; left: 0; top: 0; width: 390px; height: 72px; box-sizing: border-box; padding: 8px 14px 0; background: #140f1e; color: #c3c8d8; display: grid; grid-template-columns: 134px 1fr 106px">
+<sc-if value="{{ inShift }}" hint-placeholder-val="{{ false }}"><img src="art/hall3.png" alt="" style="position: absolute; left: 0; top: 72px; width: 390px; height: 144px; image-rendering: pixelated"><sc-for list="{{ heads }}" as="c" hint-placeholder-count="1"><div style="position: absolute; overflow: hidden; pointer-events: none; {{ c.box }}"><img src="{{ c.src }}" alt="" style="position: absolute; max-width: none; image-rendering: pixelated; {{ c.cut }}"></div></sc-for><div class="counter-customer" style="position: absolute; overflow: hidden; pointer-events: none; {{ face.box }}; {{ approachStyle }}"><img src="{{ face.src }}" alt="" style="position: absolute; max-width: none; image-rendering: pixelated; {{ face.cut }}"></div><div style="position: absolute; left: 0; top: 0; width: 390px; height: 72px; box-sizing: border-box; padding: 8px 14px 0; background: #140f1e; color: #c3c8d8; display: grid; grid-template-columns: 134px 1fr 106px">
 <div style="display: flex; gap: 10px"><button aria-label="Pause shift" onClick="{{ pause }}" style="position: relative; flex: none; width: 45px; height: 45px; margin-top: 3px; padding: 0; border: 0; border-radius: 0; cursor: pointer; background: #ffcb51; box-shadow: inset 3px 3px #ffe798, inset -3px -4px #c17a29"><span style="position: absolute; left: 13px; top: 11px; width: 6px; height: 21px; background: #222847"></span><span style="position: absolute; left: 25px; top: 11px; width: 6px; height: 21px; background: #222847"></span></button><div style="white-space: nowrap">TIME LEFT<div style="font-family: GalmuriB, monospace; font-size: 24px; line-height: 30px; {{ timeLook }}">{{ time }}</div></div></div>
 <div style="text-align: center">SERVED<div style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 25px; color: #eee5bf">{{ count }}</div><div aria-hidden="true" style="display: flex; gap: 3px; width: 90px; margin: 2px auto 0"><sc-for list="{{ pips }}" as="s" hint-placeholder-count="3"><span style="flex: 1; height: 9px; {{ s.look }}"></span></sc-for></div></div>
-<div style="text-align: right">{{ payLabel }}<div style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 30px; color: #efb849">{{ pay }}</div></div>
+<div style="text-align: right">PAY<div style="font-family: GalmuriB, monospace; font-size: 22px; line-height: 30px; color: #efb849">{{ pay }}</div></div>
 </div>
 <div lang="ko" aria-live="polite" style="position: absolute; left: 123px; top: 78px; width: 261px; height: 81px; box-sizing: border-box; padding: 0 9px; display: grid; align-content: center; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 17px; line-height: 22px; word-break: keep-all; {{ bubbleLook }}"><span>{{ line1 }}</span><span style="color: #7b3f12">{{ line2 }}</span><span aria-hidden="true" style="position: absolute; left: -15px; top: 24px; width: 12px; height: 9px; background: #17111d"></span></div><sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 126px; top: 168px; padding: 3px 9px; background: #17111d; color: #ffdf80; line-height: 24px; white-space: nowrap; pointer-events: none">{{ hint }}</div></sc-if><div style="position: absolute; left: 0; top: 213px; width: 390px; height: 631px; box-sizing: border-box; padding: 9px; background: #8f97b3; border-top: 3px solid #17111d; box-shadow: inset 0 3px #d5dcf5, inset 0 -6px #5d6684">
 <div style="height: 100%; box-sizing: border-box; padding: 6px; background: #22305a; border: 3px solid #17111d; display: flex; flex-direction: column; gap: 6px">
@@ -79,12 +79,11 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 </div></sc-if>
 <sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(24,18,33,0.6)"></div>
 <div style="position: absolute; left: 24px; top: 50%; transform: translateY(-50%); width: 342px; box-sizing: border-box; padding: 21px 18px 18px; background: #eee5bf; border: 3px solid #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; display: flex; flex-direction: column; gap: 12px">
-<h2 style="margin: 0; text-align: center; font-family: GalmuriB, monospace; font-weight: 400; font-size: 32px; line-height: 38px">{{ level }}</h2>
-<sc-if value="{{ night }}"><img src="{{ night }}" alt="Night shift" style="width:100%;image-rendering:pixelated;border:3px solid #5a3fa0;box-sizing:border-box"></sc-if>
-<div style="border-top: 3px dashed #8f825d; border-bottom: 3px dashed #8f825d; padding: 12px 0; text-align: center; line-height: 24px"><span style="font-family: GalmuriB, monospace; font-size: 20px; line-height: 28px">주문 금액의 <span style="color: #7b3f12">{{ share }}%</span>를 받아요</span><br>Serve 5 customers in {{ seconds }} seconds.<br><span style="color: #7b3f12">{{ about }}</span></div>
+<h2 style="margin: 0; text-align: center; font-family: GalmuriB, monospace; font-weight: 400; font-size: 32px; line-height: 38px">주문 받기 {{ level }}</h2>
+<div style="border-top: 3px dashed #8f825d; border-bottom: 3px dashed #8f825d; padding: 12px 0; text-align: center; line-height: 24px"><span style="font-family: GalmuriB, monospace; font-size: 20px; line-height: 28px">주문 금액의 <span style="color: #7b3f12">20%</span>를 받아요</span><br>Serve 5 customers in {{ seconds }} seconds.<br><span style="color: #7b3f12">{{ about }}</span></div>
 <button onClick="{{ play }}" style="height: 66px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 26px">Play</button>
 <button onClick="{{ openTip }}" style="height: 57px; padding: 0; background: #ffdf80; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #c17a29; font-family: GalmuriB, monospace; font-size: 22px">Tip</button>
-<button onClick="{{ back }}" style="height: 48px; padding: 0; background: none; color: #453c26; border: 0; border-radius: 0; cursor: pointer; font-family: GalmuriB, monospace; font-size: 18px">← {{ backKo }}</button>
+<button onClick="{{ back }}" style="height: 48px; padding: 0; background: none; color: #453c26; border: 0; border-radius: 0; cursor: pointer; font-family: GalmuriB, monospace; font-size: 18px">← 난이도 고르기</button>
 </div></sc-if>
 
 
@@ -134,7 +133,7 @@ button:focus-visible{outline:4px solid #ffdf80;outline-offset:-4px}
 <sc-if value="{{ hasReview }}" hint-placeholder-val="{{ false }}"><div style="text-align: left"><div style="text-align: center; font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">Orders to review</div>
 <sc-for list="{{ review }}" as="o" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 2px dotted #b6aa81"><span style="line-height: 18px"><span style="display: block; font-family: GalmuriB, monospace; font-size: 18px; line-height: 24px">{{ o.ko }}</span>{{ o.en }}</span></div></sc-for></div></sc-if>
 <button onClick="{{ next }}" style="height: 63px; padding: 0; background: #30395e; color: #ffffff; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #6475a3, inset -3px -3px #1d213b; font-family: GalmuriB, monospace; font-size: 24px"><span lang="ko">{{ nextText }}</span><span lang="en" class="result-en">{{ nextEnglish }}</span></button>
-<button onClick="{{ back }}" style="height: 51px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px"><span lang="ko">{{ backKo }}</span><span lang="en" class="result-en">{{ backEn }}</span></button>
+<button onClick="{{ back }}" style="height: 51px; padding: 0; background: #eee5bf; color: #17111d; border: 3px solid #17111d; border-radius: 0; cursor: pointer; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #b6aa81; font-family: GalmuriB, monospace; font-size: 20px"><span lang="ko">난이도 고르기</span><span lang="en" class="result-en">Choose difficulty</span></button>
 </div></sc-if>
 
 </div>
@@ -161,17 +160,10 @@ constructor(props) {
   super(props); this.state = { tick: 0 };
   this.host = window.frameElement?.matches?.('[data-orders-progress]') ? window.frameElement : null; // the main game
   this.audioUrls = JSON.parse(this.host?.dataset.orderAudio ?? "{}");
-  this.night = this.host?.dataset.night;
-  if (this.night) {
-    this.SHARE *= 2;
-    this.LEVELS[1].seconds = 60;
-    this.LEVELS[1].about = 'Night shift · Double pay';
-  }
   this.solo = !!window.ORDERS_SOLO; // the page on its own: remember progress in this browser
   this.save = { best: [0, 0, 0], clear: [false, false, false], hints: [] };
   try { const raw = this.host ? this.host.dataset.ordersProgress : this.solo ? localStorage.getItem('first-day.orders-v1') : null; if (raw) Object.assign(this.save, JSON.parse(raw)); } catch (_) { /* start fresh */ }
-  this.g = this.night ? this.fresh(1) : this.scene(this.props.scene ?? 'title', Number(this.props.level ?? 0));
-  if (this.night) this.g.mode = 'ready';
+  this.g = this.scene(this.props.scene ?? 'title', Number(this.props.level ?? 0));
 }
 // Opens any screen in a set state. The clock waits for the first tap.
 scene(name, lv) {
@@ -509,8 +501,8 @@ pay(card) {
   if (card !== g.order.card) return this.say(g.order.card ? '아니요, 카드로 할게요!' : '아니요, 현금으로 할게요!');
   const mine = Math.round(this.total() * this.SHARE);
   this.learn('pay'); g.served++; g.earned += mine;
-  if (!this.night) this.save.best[g.lv] = Math.max(this.save.best[g.lv], g.served);
-  const first = g.served === this.GOAL; if (first && !this.night) this.save.clear[g.lv] = true; this.note('+₩' + mine.toLocaleString('en-US') + (first ? '  Level clear!' : ''), true);
+  this.save.best[g.lv] = Math.max(this.save.best[g.lv], g.served);
+  const first = g.served === this.GOAL; if (first) this.save.clear[g.lv] = true; this.note('+₩' + mine.toLocaleString('en-US') + (first ? '  Level clear!' : ''), true);
   g.who = g.line.length ? g.line.shift() : this.someone();
   g.approachStart = g.t;
   g.order = this.newOrder(g.lv, g); g.done = []; g.placed = false; g.wait = 0; g.talk = null; this.cancel();
@@ -537,7 +529,7 @@ renderVals() {
   const s = Math.ceil(g.left), V = this.LEVELS[g.lv], [says, then = ''] = this.lines();
   const on = 'background: #ffce63; box-shadow: inset 3px 3px #fff4d5, inset -3px -3px #c17a29', off = 'background: #aab2cf; box-shadow: inset 3px 3px #d5dcf5, inset -3px -3px #6f7897';
   const tint = c => 'background: ' + c + '; box-shadow: inset 3px 3px rgba(255,255,255,0.55), inset -3px -4px rgba(0,0,0,0.25)';
-  const ids = Object.keys(M), e = g.entry, ok = g.served >= this.GOAL, more = !this.night && ok && g.lv < 2, review = g.mode === 'done' ? [...g.missed.values()].slice(-2) : [], top = 222 - review.length * 26;
+  const ids = Object.keys(M), e = g.entry, ok = g.served >= this.GOAL, more = ok && g.lv < 2, review = g.mode === 'done' ? [...g.missed.values()].slice(-2) : [], top = 222 - review.length * 26;
   // A hint shows until the player has done that step once.
   const step = g.placed ? 'pay' : g.done.length === o.items.length ? 'place' : !e.id ? 'food' : !e.n || g.bad ? 'number' : 'enter';
   const hint = g.mode !== 'play' || g.pop || this.save.hints.includes(step) ? '' : { food: 'Tap the food', number: 'Tap the number', enter: 'Press Enter', place: 'Eat here or take out?', pay: 'Cash or card?' }[step];
@@ -548,11 +540,8 @@ renderVals() {
     hint, hasPlace: V.place, midLook: 'height: ' + (V.place ? 255 : 321) + 'px', enterLook: e.id && e.n && !g.bad ? 'background: #ffce63; color: #17111d; box-shadow: inset 3px 3px #fff4d5, inset -3px -4px #c17a29' : 'background: #30395e; color: #ffffff; box-shadow: inset 3px 3px #6475a3, inset -3px -4px #1d213b',
     repeat: () => this.replay(1), slow: () => this.replay(.75),
     pause: () => { if (g.mode === 'play') { this.music?.pause();this.hush(); this.go('pause'); } }, resume: () => { g.mode = 'play'; this.unlock(); this.speak(this.lines().join(' ')); this.wake(); this.draw(); }, quit: () => this.finish(),
-    hallLook: this.night ? 'filter: hue-rotate(220deg) brightness(.6)' : '',
-    night: this.night, share: Math.round(this.SHARE * 100), payLabel: this.night ? '2x PAY' : 'PAY',
-    backKo: this.night ? '식당으로' : '난이도 고르기', backEn: this.night ? 'Restaurant' : 'Choose difficulty',
-    level: this.night ? '야간 근무' : '주문 받기 ' + V.ko, seconds: V.seconds, about: V.about, play: () => this.begin(g.lv), openTip: () => { g.from = g.mode; this.go('tip'); }, closeTip: () => { this.hush(); this.go(g.from ?? 'ready'); }, howTo: () => this.go('help'), closeHelp: () => this.go('title'),
-    back: () => { if (this.night) return this.tell('back'); this.g = this.fresh(g.lv); this.go('title'); },
+    level: V.ko, seconds: V.seconds, about: V.about, play: () => this.begin(g.lv), openTip: () => { g.from = g.mode; this.go('tip'); }, closeTip: () => { this.hush(); this.go(g.from ?? 'ready'); }, howTo: () => this.go('help'), closeHelp: () => this.go('title'),
+    back: () => { this.g = this.fresh(g.lv); this.go('title'); },
     tipMessage: this.tipFailed ? 'Audio unavailable. Tap again to retry.' : 'Tap any word or phrase to listen.',
     tipFoods: g.mode === 'tip' ? ids.map(id => ({
       ko: M[id].ko, en: M[id].of[1], src: I[id], look: tint(M[id].tint), hear: () => this.hearTip('audio/tip/' + id + '.wav')
@@ -573,14 +562,14 @@ renderVals() {
     ].map(({ ko, en, path }) => ({
       ko, en, hear: () => this.hearTip(path ?? this.segments(ko.endsWith('!') ? ko : ko + '.', 'A')[0])
     })) : [],
-    face2: ok ? 0 : 2, heading: ok ? '퇴근!' : '다시 해 볼까?', sub: ok ? (this.night ? 'Night shift complete!' : g.lv === 1 ? 'Advanced + Night shift unlocked!' : more ? this.LEVELS[g.lv + 1].ko + ' is open' : 'You finished 분식 주문 받기!') : 'Serve ' + this.GOAL + ' customers to clear', made: g.served + '건', wrong: g.wrong + '번', wageLook: 'color: ' + (g.earned ? '#2c6b50' : '#a8321f'),
+    face2: ok ? 0 : 2, heading: ok ? '퇴근!' : '다시 해 볼까?', sub: ok ? (g.lv === 1 ? 'Advanced + Night shift unlocked!' : more ? this.LEVELS[g.lv + 1].ko + ' is open' : 'You finished 분식 주문 받기!') : 'Serve ' + this.GOAL + ' customers to clear', made: g.served + '건', wrong: g.wrong + '번', wageLook: 'color: ' + (g.earned ? '#2c6b50' : '#a8321f'),
     hasReview: review.length > 0, review: review.map(([id, n]) => ({ ko: M[id].ko + ' ' + M[id].say[n], en: n + ' ' + M[id].of[0] + (n > 1 ? 's' : '') + ' of ' + M[id].of[1] })), doneAt: 'top: ' + top + 'px',
     nextText: more ? this.LEVELS[g.lv + 1].ko + ' 시작' : '다시 하기',
     nextEnglish: more ? 'Start ' + this.LEVELS[g.lv + 1].en : 'Play again', next: () => { if (!more) return this.begin(g.lv); this.g = this.fresh(g.lv + 1); this.go('ready'); },
     levels: this.LEVELS.map((x, i) => { const open = i === 0 || this.save.clear[i - 1], best = this.save.best[i]; return { ko: x.ko, en: x.en, tint: x.tint, n: i + 1, open, shut: !open, clear: this.save.clear[i], fresh: !this.save.clear[i], best: best ? best + ' served' : '—', look: 'background: ' + (open ? '#eee5bf' : '#b9b3a6'), note: i ? 'Clear ' + this.LEVELS[i - 1].ko : '', name: x.ko + ' ' + x.en + (open ? '' : ', locked'), pick: () => { if (!open) return; this.g = this.fresh(i); this.go('ready'); } }; }),
     line1: g.mode === 'ready' || (g.mode === 'tip' && g.from !== 'pause') ? '안녕하세요!' : g.talk ? g.talk.a : g.placed ? '' : says, line2: g.talk || g.mode === 'ready' || (g.mode === 'tip' && g.from !== 'pause') ? '' : g.placed ? says : then, bubbleLook: g.talk ? 'background: #ffd0c0' : '',
     approachStyle,
-    heads: g.line.map((who, i) => sprite(3, who, mood, 126 + i * 51, 162, 54)), face: this.night ? { src: this.host.dataset.ghost, box: 'left: 9px; top: 96px; width: 105px; height: 120px', cut: 'width: 100%; height: 100%; object-fit: contain' } : sprite(0, g.who, mood, -30, 72, 144), hero: sprite(0, 0, ok ? 0 : 2, 12, top - 192, 195),
+    heads: g.line.map((who, i) => sprite(3, who, mood, 126 + i * 51, 162, 54)), face: sprite(0, g.who, mood, -30, 72, 144), hero: sprite(0, 0, ok ? 0 : 2, 12, top - 192, 195),
     menus: ids.map(id => ({ ...act(() => this.food(id)), ko: M[id].ko, src: I[id], size: M[id].size, price: won(M[id].price), look: tint(M[id].tint) + (e.id === id ? '; outline: 3px solid #fff4d5' : '') })),
     nums: [1, 2, 3, 4].map(n => ({ ...act(() => this.number(n)), n, look: e.n === n ? 'background: #ffce63; box-shadow: inset 3px 3px #fff4d5, inset -3px -4px #c17a29' : 'background: #eee5bf; box-shadow: inset 3px 3px #fff4d5, inset -3px -4px #b6aa81' })),
     entryFood: e.id ? M[e.id].ko : '메뉴', entryAmount: e.n ? e.n + (e.id ? M[e.id].unit : '') : e.id ? '?' : '', lcdLook: 'color: ' + (g.bad ? '#ff9b7d' : e.id || e.n ? '#97e0a8' : '#6f9a7d'),

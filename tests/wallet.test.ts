@@ -33,6 +33,8 @@ test('an existing profile keeps its records through wallet and restaurant saves'
   assert.equal(p.wallet.balance,32100)
   payBill(p.wallet,bills[1])
   creditPay(p.wallet,7700)
+  assert.equal(p.receipt,false)
+  p.receipt=true
   p.dishes.best[0]=7700
   p.dishes.clear[0]=true
   save(p)
