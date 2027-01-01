@@ -7,6 +7,7 @@ import mystery from '../homepage-design/art/shop-mystery.png'
 import lock from '../homepage-design/art/lock.png'
 import ghost from '../homepage-design/art/ghost.png'
 import hero from '../homepage-design/art/hero-back.png'
+import heroTurn from '../homepage-design/art/hero-turn.svg'
 import './home.css'
 
 export function home(root: HTMLElement, profile: Save, work: () => void) {
@@ -20,7 +21,9 @@ export function home(root: HTMLElement, profile: Save, work: () => void) {
         <strong lang="ko">${b.ko}</strong>${b.en}
         <b>${wallet.paid.includes(b.id) ? 'Paid' : money(b.amount)}</b>
       </button>`).join('')}
-      <img src="${hero}" alt="">
+      <button class="room-hero" type="button" aria-label="Turn around">
+        <span><img src="${hero}" alt=""><img src="${heroTurn}" alt=""><i></i><i></i></span>
+      </button>
     </div>
     <footer><div class="room-actions">
       <div class="key funds"><div>Bills left <span>${money(remaining)}</span></div>
@@ -32,6 +35,24 @@ export function home(root: HTMLElement, profile: Save, work: () => void) {
     <div class="paid-note" role="status"></div>
   </section><dialog class="panel bill-dialog" aria-labelledby="bill-name"></dialog>`
   root.querySelector<HTMLButtonElement>('.go')!.onclick=work
+  const character=root.querySelector<HTMLButtonElement>('.room-hero')!
+  const frames=character.querySelector('span')!
+  character.onclick=()=>{
+    if (frames.getAnimations().length) return
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+    // The first frame is the original back view, followed by profile, front and smile.
+    const poses=reduced ? [[0,2]] : [[0,0],[.06,1],[.14,2],[.35,3],[.66,2],[.86,1],[.95,0]]
+    frames.animate(poses.map(([offset,frame])=>({
+      offset, transform:`translateX(${-100*frame}%)`, easing:'steps(1, end)'
+    })),1600)
+    if (!reduced) character.animate([
+      {offset:0,transform:'none'}, {offset:.04,transform:'translateY(3px)'},
+      {offset:.12,transform:'translateY(-12px)'}, {offset:.21,transform:'none'},
+      {offset:.27,transform:'translateY(-3px)'}, {offset:.32,transform:'none'},
+      {offset:.82,transform:'none'}, {offset:.9,transform:'translateY(-6px)'},
+      {offset:1,transform:'none'}
+    ],{duration:1600,easing:'linear'})
+  }
   for (const bill of bills) {
     const button=root.querySelector<HTMLButtonElement>(`[data-bill="${bill.id}"]`)!
     button.onclick=()=>detail(bill,button)
